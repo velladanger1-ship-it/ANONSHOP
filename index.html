@@ -21,6 +21,15 @@
 
 <body>
     <div id="matrix-bg"></div>
+    <div class="market-ticker">
+        <div class="ticker-content" id="tickerContent">
+            <span>BITCOIN: <b id="tickerBtcPrice">$00,000</b></span>
+            <span>ETHEREUM: <b id="tickerEthPrice">$0,000</b></span>
+            <span>MARKET STATUS: <b style="color: var(--matrix-green);">OPERATIONAL</b></span>
+            <span>GLOBAL DISPATCHES: <b style="color: #fff;">15,892</b></span>
+            <span>ESTABLISHED: <b id="siteDate">2016-ONLINE</b></span>
+        </div>
+    </div>
 
     <header>
         <div class="container">
@@ -71,7 +80,7 @@
         </div>
     </header>
 
-    <section class="hero">
+    <section class="hero reveal">
         <div class="container">
             <h2 class="hacker-text">ANONSHOP MARKET</h2>
             <p class="neon-glow">ULTIMATE DIGITAL MARKETPLACE • SECURE • ANONYMOUS • TRUSTED</p>
@@ -104,55 +113,58 @@
 
 
 
-    <section id="categories" class="categories">
+    <section id="categories" class="categories reveal">
         <div class="container">
             <h2 class="section-title hacker-text">CATEGORIES</h2>
             <div class="categories-grid">
                 <div class="category-card" onclick="filterProducts('bank-logs')">
                     <div class="category-image">
-                        <img src="images/chase_bank.png" alt="Bank Logs">
+                        <img src="https://images.unsplash.com/photo-1541354451442-952c1043bb49?q=80&w=800&auto=format&fit=crop"
+                            alt="Bank Logs">
                     </div>
                     <div class="category-overlay"></div>
                     <div class="category-info">
                         <i class="fas fa-university category-icon"></i>
                         <h3>BANK LOGS</h3>
-                        <p>Verified bank accounts</p>
+                        <p>High-balance verified bank accounts with full access.</p>
                     </div>
                 </div>
                 <div class="category-card" onclick="filterProducts('cashapp')">
                     <div class="category-image">
-                        <img src="images/cashapp.png" alt="CashApp">
+                        <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=800&auto=format&fit=crop"
+                            alt="CashApp">
                     </div>
                     <div class="category-overlay"></div>
                     <div class="category-info">
                         <i class="fas fa-money-bill-wave category-icon"></i>
                         <h3>CASHAPP</h3>
-                        <p>Verified Cashapp logs</p>
+                        <p>Aged and verified CashApp accounts with high limits.</p>
                     </div>
                 </div>
                 <div class="category-card" onclick="filterProducts('coinbase')">
                     <div class="category-image">
-                        <img src="images/coinbase.png" alt="Coinbase">
+                        <img src="https://images.unsplash.com/photo-1621416848440-2369dadbe3a5?q=80&w=800&auto=format&fit=crop"
+                            alt="Coinbase">
                     </div>
                     <div class="category-overlay"></div>
                     <div class="category-info">
                         <i class="fab fa-bitcoin category-icon"></i>
-                        <h3>COINBASE</h3>
-                        <p>Crypto accounts</p>
+                        <h3>CRYPTO</h3>
+                        <p>Verified Coinbase and Binance accounts for safe trading.</p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="products" class="products-section">
+    <section id="products" class="products-section reveal">
         <div class="container">
             <h2 class="section-title hacker-text">PREMIUM PRODUCTS</h2>
             <div class="products-filter">
                 <button class="filter-btn active" onclick="filterProducts('all')">ALL</button>
                 <button class="filter-btn" onclick="filterProducts('bank-logs')">BANK LOGS</button>
                 <button class="filter-btn" onclick="filterProducts('cashapp')">CASHAPP</button>
-                <button class="filter-btn" onclick="filterProducts('coinbase')">COINBASE</button>
+                <button class="filter-btn" onclick="filterProducts('coinbase')">CRYPTO</button>
             </div>
             <div class="products-grid" id="productsGrid"></div>
         </div>
@@ -336,6 +348,24 @@
 
 
 
+    <section id="feedback" class="reveal" style="padding: 80px 0; background: rgba(0,20,0,0.3);">
+        <div class="container">
+            <h2 class="section-title hacker-text">MARKET FEEDBACK</h2>
+            <div id="commentsList"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-bottom: 40px;">
+                <!-- Comments will be injected here -->
+            </div>
+
+            <div
+                style="max-width: 600px; margin: 0 auto; background: var(--card-bg); padding: 30px; border: 1px solid var(--matrix-green); border-radius: 10px;">
+                <h3 style="margin-bottom: 20px; color: var(--matrix-green);">LEAVE A REVIEW</h3>
+                <textarea id="commentText" class="form-control" placeholder="Type your feedback here..."
+                    style="min-height: 100px; margin-bottom: 20px;"></textarea>
+                <button class="btn btn-primary" onclick="postComment()" style="width: 100%;">SUBMIT FEEDBACK</button>
+            </div>
+        </div>
+    </section>
+
     <footer>
         <div class="container">
             <div class="footer-content">
@@ -348,6 +378,7 @@
                     <ul class="footer-links">
                         <li><a href="#">HOME</a></li>
                         <li><a href="#products">PRODUCTS</a></li>
+                        <li><a href="#" onclick="showSupport()">SUPPORT</a></li>
                     </ul>
                 </div>
             </div>
@@ -392,6 +423,57 @@
                 <p style="color: var(--matrix-green); font-size: 0.9rem; margin-bottom: 15px;"><i
                         class="fas fa-lock"></i> FULL ACCESS DATA TRANSMITTED TO YOUR EMAIL</p>
                 <button class="btn btn-secondary" onclick="closeCardDetail()" style="width: 100%;">ACKNOWLEDGE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support Tickets Modal -->
+    <div id="supportModal" class="modal">
+        <div class="modal-content" style="max-width: 650px;">
+            <button class="modal-close" onclick="closeSupportModal()">&times;</button>
+            <h3 class="modal-title hacker-text">SUPPORT CENTER</h3>
+
+            <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; margin-top: 20px;">
+                <!-- Ticket List -->
+                <div style="border-right: 1px solid rgba(0,255,0,0.1); padding-right: 20px;">
+                    <h4 style="color: var(--matrix-green); font-size: 0.8rem; margin-bottom: 15px;">MY TICKETS</h4>
+                    <div id="ticketsList" style="max-height: 400px; overflow-y: auto;">
+                        <div style="text-align: center; color: #666; padding: 20px; font-size: 0.8rem;">NO OPEN TICKETS
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="showNewTicketForm()"
+                        style="width: 100%; margin-top: 20px; font-size: 0.8rem;">NEW TICKET</button>
+                </div>
+
+                <!-- Ticket Content / Form -->
+                <div id="supportRightPanel">
+                    <div id="newTicketForm">
+                        <h4 style="color: var(--matrix-green); font-size: 0.8rem; margin-bottom: 15px;">CREATE REQUEST
+                        </h4>
+                        <div class="form-group">
+                            <label style="font-size: 0.7rem;">SUBJECT</label>
+                            <input type="text" id="ticketSubject" class="form-control" placeholder="Brief summary...">
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.7rem;">MESSAGE</label>
+                            <textarea id="ticketMessage" class="form-control" style="min-height: 150px;"
+                                placeholder="Describe your issue..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="submitTicket()" style="width: 100%;">SUBMIT
+                            REQUEST</button>
+                    </div>
+                    <div id="ticketDetailView" style="display: none;">
+                        <h4 id="viewTicketSubject" style="color: var(--matrix-green); margin-bottom: 10px;">-</h4>
+                        <div id="viewTicketStatus"
+                            style="display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-bottom: 15px;">
+                            -</div>
+                        <div id="viewTicketMessage"
+                            style="color: #aaa; font-size: 0.9rem; line-height: 1.6; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 5px;">
+                            -</div>
+                        <p style="margin-top: 20px; font-size: 0.8rem; color: var(--matrix-green);"><i
+                                class="fas fa-clock"></i> AGENT REVIEW IN PROGRESS...</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

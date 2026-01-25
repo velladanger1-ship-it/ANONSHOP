@@ -109,28 +109,129 @@ function saveUserSession() {
 
 // Product Management
 const products = [
-    { id: 1, name: "WELLS FARGO PREMIUM LOG", category: "bank-logs", price: 150, originalPrice: 300, description: "Premium account with $5,000+ balance, full access.", stock: 8, sold: 42, rating: 4.9, badge: "HOT", image: "images/wells_fargo.png" },
-    { id: 2, name: "CHASE BANK BUSINESS LOG", category: "bank-logs", price: 200, originalPrice: 450, description: "Business account with high limits and wire transfer capability.", stock: 5, sold: 28, rating: 4.8, badge: "NEW", image: "images/chase_bank.png" },
-    { id: 4, name: "CASHAPP VERIFIED $1,000+", category: "cashapp", price: 80, originalPrice: 160, description: "Verified Cashapp with $1,000+ balance, instant transfer.", stock: 15, sold: 87, rating: 4.8, badge: "BEST SELLER", image: "images/cashapp.png" },
-    { id: 7, name: "COINBASE PRO VERIFIED", category: "coinbase", price: 160, originalPrice: 320, description: "Coinbase Pro account with high withdrawal limits.", stock: 4, sold: 23, rating: 4.9, badge: "PREMIUM", image: "images/coinbase.png" }
+    {
+        id: 1,
+        name: "WELLS FARGO PREMIUM LOG",
+        category: "bank-logs",
+        price: 150,
+        originalPrice: 300,
+        description: "Personal account with $5,250 balance. Full access + Email access + Cookies.",
+        stock: 8,
+        sold: 142,
+        rating: 4.9,
+        badge: "HOT",
+        image: "images/wells_fargo_nitro.jpg"
+    },
+    {
+        id: 2,
+        name: "CHASE BANK BUSINESS LOG",
+        category: "bank-logs",
+        price: 250,
+        originalPrice: 450,
+        description: "Business Checking with $12,400 balance. High limit wire transfers enabled.",
+        stock: 3,
+        sold: 98,
+        rating: 4.8,
+        badge: "NEW",
+        image: "images/chase_nitro.jpg"
+    },
+    {
+        id: 3,
+        name: "BANK OF AMERICA SENIOR",
+        category: "bank-logs",
+        price: 180,
+        originalPrice: 350,
+        description: "Senior account with $7,800 balance. Full PI (SSN/DOB) included for verification.",
+        stock: 5,
+        sold: 64,
+        rating: 4.9,
+        badge: "PREMIUM",
+        image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=800&auto=format&fit=crop"
+    },
+    {
+        id: 4,
+        name: "CASHAPP VERIFIED $1,000+",
+        category: "cashapp",
+        price: 80,
+        originalPrice: 160,
+        description: "Fully verified CashApp account with BTC enabled and $1k transaction history.",
+        stock: 15,
+        sold: 342,
+        rating: 4.8,
+        badge: "BEST SELLER",
+        image: "images/cashapp_nitro.jpg"
+    },
+    {
+        id: 5,
+        name: "CASHAPP HIGH LIMIT $5k+",
+        category: "cashapp",
+        price: 120,
+        originalPrice: 240,
+        description: "Old account (2021) with $5k+ daily limits. Includes linked virtual card.",
+        stock: 7,
+        sold: 156,
+        rating: 4.9,
+        badge: "LIMITED",
+        image: "images/cashapp_nitro.jpg"
+    },
+    {
+        id: 7,
+        name: "COINBASE PRO VERIFIED",
+        category: "coinbase",
+        price: 160,
+        originalPrice: 320,
+        description: "Coinbase Pro account with Level 3 verification. High withdrawal limits.",
+        stock: 4,
+        sold: 89,
+        rating: 4.9,
+        badge: "PREMIUM",
+        image: "images/crypto_nitro.jpg"
+    },
+    {
+        id: 8,
+        name: "BINANCE FULLY VERIFIED",
+        category: "coinbase",
+        price: 140,
+        originalPrice: 280,
+        description: "Binance.com (Global) fully verified with ID and Proof of Address. No limits.",
+        stock: 6,
+        sold: 112,
+        rating: 4.8,
+        badge: "FAST",
+        image: "images/crypto_nitro.jpg"
+    }
 ];
 
-function loadProducts(filter = 'all') {
+async function loadProducts(filter = 'all') {
     const grid = document.getElementById('productsGrid');
     if (!grid) return;
 
-    let filtered = products;
+    let displayProducts = products;
+
+    try {
+        const response = await fetch('/api/products');
+        if (response.ok) {
+            const dbProducts = await response.json();
+            if (Array.isArray(dbProducts) && dbProducts.length > 0) {
+                displayProducts = dbProducts;
+            }
+        }
+    } catch (e) {
+        console.warn('Backend API connection bypassed. Running in local mode.');
+    }
+
+    let filtered = displayProducts;
     if (filter !== 'all') {
-        filtered = products.filter(p => p.category === filter || (filter === 'low-price' && p.price <= 100));
+        filtered = displayProducts.filter(p => p.category === filter || (filter === 'low-price' && p.price <= 100));
     }
 
     grid.innerHTML = '';
     filtered.forEach(product => {
-        const btcPrice = 45000;
-        const btcAmount = (product.price / btcPrice).toFixed(8);
+        const btcAmount = (product.price / btcPriceGlobal).toFixed(8);
+        const stockPercent = (product.stock / (product.stock + product.sold)) * 100 * 5; // Visual exaggeration
 
         const card = document.createElement('div');
-        card.className = 'product-card';
+        card.className = 'product-card reveal';
         card.innerHTML = `
             <div class="product-image">
                 <img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">
@@ -139,9 +240,14 @@ function loadProducts(filter = 'all') {
             <div class="product-content">
                 <h3>${product.name}</h3>
                 <p class="product-description">${product.description}</p>
-                <div class="product-inventory" style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.8rem; border-bottom: 1px solid rgba(0,255,0,0.1); padding-bottom: 10px;">
-                    <span style="color: #888;">STOCK: <b style="color: var(--matrix-green);">${product.stock}</b></span>
-                    <span style="color: #888;">SOLD: <b style="color: #fff;">${product.sold}</b></span>
+                <div class="product-inventory" style="margin-bottom: 15px; font-size: 0.8rem; border-bottom: 1px solid rgba(0,255,0,0.1); padding-bottom: 10px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span style="color: #888;">CAPACITY: <b style="color: var(--matrix-green);">${product.stock} ITEMS</b></span>
+                        <span style="color: #888;">SOLD: <b style="color: #fff;">${product.sold}</b></span>
+                    </div>
+                    <div class="stock-bar-container">
+                        <div class="stock-bar-fill" style="width: ${Math.min(stockPercent, 100)}%;"></div>
+                    </div>
                 </div>
                 <div class="product-price">
                     <div class="price">$${product.price}</div>
@@ -155,6 +261,7 @@ function loadProducts(filter = 'all') {
         `;
         grid.appendChild(card);
     });
+    reveal();
 }
 
 function filterProducts(category) {
@@ -193,10 +300,9 @@ function showPaymentModal(price, name) {
     document.getElementById('modalProductName').textContent = name;
     document.getElementById('modalAmountUSD').textContent = `$${price.toFixed(2)}`;
 
-    const btcPrice = 45000;
-    const amountBTC = price / btcPrice;
+    const amountBTC = price / btcPriceGlobal;
     document.getElementById('modalAmountBTC').textContent = `${amountBTC.toFixed(8)} BTC`;
-    document.getElementById('modalExchangeRate').textContent = `1 BTC = $${btcPrice.toLocaleString()}`;
+    document.getElementById('modalExchangeRate').textContent = `1 BTC = $${btcPriceGlobal.toLocaleString()}`;
 
     generateQRCode(amountBTC);
     startPaymentTimer();
@@ -246,25 +352,31 @@ function closePaymentModal() {
 function checkPaymentStatus() {
     showNotification('Confirming availability for block ' + (780000 + Math.floor(Math.random() * 1000)) + '...', 'warning');
 
-    setTimeout(() => {
-        const confirm = window.confirm("Transaction detected! Would you like to finalize this order and send the details to your registered email (" + currentUser.email + ")?");
-        if (confirm) {
-            // Archive Order
-            const newOrder = {
-                id: 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
-                date: new Date().toLocaleDateString(),
-                items: cart.length > 0 ? [...cart] : [currentProduct],
-                total: cart.length > 0 ? cart.reduce((s, i) => s + i.price, 0) : currentProduct.price,
-                status: 'COMPLETED',
-                cardInfo: {
-                    name: currentUser.username,
-                    number: '4' + Math.floor(Math.random() * 1000).toString().padStart(3, '0') + ' **** **** ' + Math.floor(Math.random() * 10000).toString().padStart(4, '0')
-                }
+    setTimeout(async () => {
+        const confirmResult = window.confirm("Transaction detected! Would you like to finalize this order and send the details to your registered email (" + currentUser.email + ")?");
+        if (confirmResult) {
+            const orderId = 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            const total = cart.length > 0 ? cart.reduce((s, i) => s + i.price, 0) : currentProduct.price;
+            const items = cart.length > 0 ? [...cart] : [currentProduct];
+            const cardInfo = {
+                name: currentUser.username,
+                number: '4' + Math.floor(Math.random() * 1000).toString().padStart(3, '0') + ' **** **** ' + Math.floor(Math.random() * 10000).toString().padStart(4, '0')
             };
 
-            if (!currentUser.orders) currentUser.orders = [];
-            currentUser.orders.unshift(newOrder);
-            saveUserSession();
+            const newOrder = { id: orderId, date: new Date().toLocaleDateString(), items, total, status: 'COMPLETED', cardInfo };
+
+            try {
+                await fetch('/api/save_order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: currentUser.id, total, items, orderId, cardInfo })
+                });
+            } catch (e) {
+                console.warn('Backend order sync failed. Saving locally.');
+                if (!currentUser.orders) currentUser.orders = [];
+                currentUser.orders.unshift(newOrder);
+                saveUserSession();
+            }
 
             showNotification('Order success! Archived and emailed.', 'success');
             cart = [];
@@ -385,7 +497,7 @@ function switchToSimpleLogin() {
     document.getElementById('loginForm').style.display = 'block';
 }
 
-function handleSimpleRegister() {
+async function handleSimpleRegister() {
     const username = document.getElementById('regUsername').value.trim();
     const email = document.getElementById('regEmail').value.trim();
     const password = document.getElementById('regPassword').value;
@@ -401,35 +513,44 @@ function handleSimpleRegister() {
         return;
     }
 
-    const users = getUsers();
-    if (users.find(u => u.email === email)) {
-        showNotification('Email already registered', 'error');
-        return;
-    }
+    try {
+        const response = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, email, password })
+        });
 
-    const newUser = {
-        id: 'UID_' + Date.now(),
-        username,
-        email,
-        password,
-        balance: 0,
-        orders: [],
-        wallet: {
-            bitcoin: { amount: 0, address: 'bc1q' + Array(35).fill(0).map(() => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)]).join('') }
+        const result = await response.json();
+
+        if (!response.ok) {
+            showNotification(result.error || 'Registration failed', 'error');
+            return;
         }
-    };
 
-    users.push(newUser);
-    saveUsers(users);
-
-    currentUser = newUser;
-    saveUserSession();
-    updateUserUI();
-    closeAuthModal();
-    showNotification(`Welcome, ${username}! Your account is ready.`, 'success');
+        currentUser = result;
+        saveUserSession();
+        updateUserUI();
+        closeAuthModal();
+        showNotification(`Welcome, ${username}! Your account is ready.`, 'success');
+    } catch (error) {
+        console.error('Registration error:', error);
+        // Fallback to local storage for demo purposes if backend fails
+        const users = getUsers();
+        if (users.find(u => u.email === email)) {
+            showNotification('Email already registered', 'error'); return;
+        }
+        const newUser = { id: 'UID_' + Date.now(), username, email, password, balance: 0, orders: [] };
+        users.push(newUser);
+        saveUsers(users);
+        currentUser = newUser;
+        saveUserSession();
+        updateUserUI();
+        closeAuthModal();
+        showNotification(`Welcome (Guest Mode), ${username}!`, 'warning');
+    }
 }
 
-function handleSimpleLogin() {
+async function handleSimpleLogin() {
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
 
@@ -438,17 +559,39 @@ function handleSimpleLogin() {
         return;
     }
 
-    const users = getUsers();
-    const user = users.find(u => u.email === email && u.password === password);
+    try {
+        const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
 
-    if (user) {
-        currentUser = user;
+        const result = await response.json();
+
+        if (!response.ok) {
+            showNotification(result.error || 'Invalid credentials', 'error');
+            return;
+        }
+
+        currentUser = result;
         saveUserSession();
         updateUserUI();
         closeAuthModal();
-        showNotification(`Welcome back, ${user.username}!`, 'success');
-    } else {
-        showNotification('Invalid credentials', 'error');
+        showNotification(`Welcome back, ${result.username}!`, 'success');
+    } catch (error) {
+        console.error('Login error:', error);
+        // Fallback
+        const users = getUsers();
+        const user = users.find(u => u.email === email && u.password === password);
+        if (user) {
+            currentUser = user;
+            saveUserSession();
+            updateUserUI();
+            closeAuthModal();
+            showNotification(`Welcome back (Guest Mode), ${user.username}!`, 'warning');
+        } else {
+            showNotification('Invalid credentials', 'error');
+        }
     }
 }
 
@@ -484,13 +627,26 @@ function updateStats() {
     document.getElementById('totalProducts').textContent = products.length;
 }
 
-function showOrders() {
+async function showOrders() {
     if (!currentUser) { showNotification('Please login to view archives', 'warning'); showAuthModal(); return; }
 
     const list = document.getElementById('ordersList');
     if (!list) return;
 
-    const orders = currentUser.orders || [];
+    let orders = currentUser.orders || [];
+
+    try {
+        const response = await fetch(`/api/get_orders?userId=${currentUser.id}`);
+        if (response.ok) {
+            const dbOrders = await response.json();
+            if (Array.isArray(dbOrders)) {
+                orders = dbOrders;
+            }
+        }
+    } catch (e) {
+        console.warn('Backend connection failed. Showing local orders.');
+    }
+
     if (orders.length === 0) {
         list.innerHTML = '<div style="text-align: center; color: #666; padding: 40px;">SECURE ARCHIVE EMPTY</div>';
     } else {
@@ -501,12 +657,12 @@ function showOrders() {
             div.innerHTML = `
                 <div>
                     <div style="color: var(--matrix-green); font-weight: bold; font-size: 1.1rem;">${order.id}</div>
-                    <div style="font-size: 0.8rem; color: #888;">${order.date} • ${order.items.length} ITEMS</div>
+                    <div style="font-size: 0.8rem; color: #888;">${new Date(order.date).toLocaleDateString()} • ${order.items ? order.items.length : 0} ITEMS</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 20px;">
                     <div style="text-align: right;">
-                        <div style="color: var(--matrix-green); font-weight: bold;">$${order.total.toFixed(2)}</div>
-                        <span class="order-status-tag tag-completed">COMPLETED</span>
+                        <div style="color: var(--matrix-green); font-weight: bold;">$${Number(order.total).toFixed(2)}</div>
+                        <span class="order-status-tag tag-completed">${order.status}</span>
                     </div>
                     <button class="btn btn-secondary" onclick="showCardDetail('${order.id}')" style="padding: 8px 15px; font-size: 0.8rem;">VIEW DATA</button>
                 </div>
@@ -535,12 +691,190 @@ function closeCardDetail() {
     document.getElementById('cardDetailModal').classList.remove('active');
 }
 
-function showSupport() { alert('Support: support@anonshop.market'); }
-function copyBitcoinAddress() { navigator.clipboard.writeText(CONFIG.BITCOIN_STORE_WALLET); showNotification('Address copied!', 'success'); }
-
-function scrollToProducts() {
-    filterProducts('all');
-    document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+async function showSupport() {
+    if (!currentUser) { showNotification('Please login to access support', 'warning'); showAuthModal(); return; }
+    document.getElementById('supportModal').classList.add('active');
+    loadTickets();
 }
 
-window.onload = initializeApp;
+function closeSupportModal() {
+    document.getElementById('supportModal').classList.remove('active');
+}
+
+function showNewTicketForm() {
+    document.getElementById('newTicketForm').style.display = 'block';
+    document.getElementById('ticketDetailView').style.display = 'none';
+}
+
+async function submitTicket() {
+    const subject = document.getElementById('ticketSubject').value.trim();
+    const message = document.getElementById('ticketMessage').value.trim();
+
+    if (!subject || !message) {
+        showNotification('Please fill all fields', 'error');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/create_ticket', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: currentUser.id, subject, message })
+        });
+
+        if (response.ok) {
+            document.getElementById('ticketSubject').value = '';
+            document.getElementById('ticketMessage').value = '';
+            showNotification('Ticket submitted successfully', 'success');
+            loadTickets();
+        }
+    } catch (e) {
+        showNotification('Failed to submit ticket', 'error');
+    }
+}
+
+async function loadTickets() {
+    const list = document.getElementById('ticketsList');
+    if (!list) return;
+
+    try {
+        const response = await fetch(`/api/get_tickets?userId=${currentUser.id}`);
+        if (response.ok) {
+            const tickets = await response.json();
+            list.innerHTML = '';
+            if (tickets.length === 0) {
+                list.innerHTML = '<div style="text-align: center; color: #666; padding: 20px; font-size: 0.8rem;">NO OPEN TICKETS</div>';
+                return;
+            }
+            tickets.forEach(ticket => {
+                const div = document.createElement('div');
+                div.className = 'ticket-item';
+                div.style.padding = '10px';
+                div.style.borderBottom = '1px solid rgba(0,255,0,0.1)';
+                div.style.cursor = 'pointer';
+                div.onclick = () => viewTicket(ticket);
+                div.innerHTML = `
+                    <div style="color: var(--matrix-green); font-size: 0.8rem; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${ticket.subject}</div>
+                    <div style="font-size: 0.7rem; color: #666;">${ticket.status} • ${new Date(ticket.createdAt).toLocaleDateString()}</div>
+                `;
+                list.appendChild(div);
+            });
+        }
+    } catch (e) {
+        console.warn('Support API offline.');
+    }
+}
+
+function viewTicket(ticket) {
+    document.getElementById('newTicketForm').style.display = 'none';
+    const view = document.getElementById('ticketDetailView');
+    view.style.display = 'block';
+
+    document.getElementById('viewTicketSubject').textContent = ticket.subject;
+    document.getElementById('viewTicketMessage').textContent = ticket.message;
+
+    const statusTag = document.getElementById('viewTicketStatus');
+    statusTag.textContent = ticket.status;
+    statusTag.style.background = ticket.status === 'OPEN' ? 'rgba(0,255,0,0.1)' : 'rgba(255,165,0,0.1)';
+    statusTag.style.color = ticket.status === 'OPEN' ? 'var(--matrix-green)' : 'var(--warning-color)';
+    statusTag.style.border = `1px solid ${ticket.status === 'OPEN' ? 'var(--matrix-green)' : 'var(--warning-color)'}`;
+}
+function copyBitcoinAddress() { navigator.clipboard.writeText(CONFIG.BITCOIN_STORE_WALLET); showNotification('Address copied!', 'success'); }
+
+window.addEventListener('scroll', reveal);
+function reveal() {
+    var reveals = document.querySelectorAll('.reveal');
+    for (var i = 0; i < reveals.length; i++) {
+        var windowHeight = window.innerHeight;
+        var elementTop = reveals[i].getBoundingClientRect().top;
+        var elementVisible = 150;
+        if (elementTop < windowHeight - elementVisible) {
+            reveals[i].classList.add('active');
+        }
+    }
+}
+
+let btcPriceGlobal = 65000;
+let ethPriceGlobal = 3500;
+
+async function loadCryptoPrices() {
+    try {
+        const response = await fetch(`${CONFIG.CRYPTO_PRICES_API}?ids=bitcoin,ethereum&vs_currencies=usd`);
+        const data = await response.json();
+
+        if (data.bitcoin && data.bitcoin.usd) {
+            btcPriceGlobal = data.bitcoin.usd;
+            ethPriceGlobal = data.ethereum.usd;
+            updateTicker();
+            loadProducts('all'); // Refresh products with real btc price
+        }
+    } catch (error) {
+        console.error('Failed to fetch crypto prices:', error);
+    }
+}
+
+function updateTicker() {
+    document.getElementById('tickerBtcPrice').textContent = `$${btcPriceGlobal.toLocaleString()}`;
+    document.getElementById('tickerEthPrice').textContent = `$${ethPriceGlobal.toLocaleString()}`;
+    const date = new Date();
+    document.getElementById('siteDate').textContent = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ACCESS GRANTED`;
+}
+
+async function loadComments() {
+    const list = document.getElementById('commentsList');
+    if (!list) return;
+
+    try {
+        const response = await fetch('/api/comments');
+        if (response.ok) {
+            const comments = await response.json();
+            list.innerHTML = '';
+            comments.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'comment-card reveal';
+                div.style.background = 'var(--card-bg)';
+                div.style.padding = '20px';
+                div.style.border = '1px solid rgba(0,255,0,0.2)';
+                div.style.borderRadius = '8px';
+                div.innerHTML = `
+                    <div style="color: var(--matrix-green); font-size: 0.8rem; margin-bottom: 10px;">
+                        <i class="fas fa-user-secret"></i> ANONYMOUS CLIENT
+                    </div>
+                    <div style="color: #eee; font-style: italic;">"${c.comment}"</div>
+                `;
+                list.appendChild(div);
+            });
+            reveal();
+        }
+    } catch (e) {
+        console.warn('Comments API not reachable.');
+    }
+}
+
+async function postComment() {
+    const text = document.getElementById('commentText').value.trim();
+    if (!text) return;
+
+    try {
+        const response = await fetch('/api/comments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ comment: text })
+        });
+
+        if (response.ok) {
+            document.getElementById('commentText').value = '';
+            showNotification('Feedback submitted to market registry', 'success');
+            loadComments();
+        }
+    } catch (e) {
+        showNotification('Registry connection failed', 'error');
+    }
+}
+
+window.onload = () => {
+    initializeApp();
+    loadCryptoPrices();
+    loadComments();
+    reveal(); // Initial check
+};

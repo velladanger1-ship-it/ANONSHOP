@@ -1,0 +1,18 @@
+{
+  "name": "anonshop",
+  "version": "1.0.0",
+  "description": "Premium Digital Marketplace",
+  "main": "index.js",
+  "scripts": {
+    "start": "serve .",
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "pg": "^8.11.3",
+    "@aws-sdk/rds-signer": "^3.454.0",
+    "@vercel/functions": "^1.1.0"
+  },
+  "engines": {
+    "node": ">=18.x"
+  }
+}
