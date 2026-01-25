@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANONSHOP - Premium Digital Marketplace</title>
+
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js"></script>
+
+    <!-- External Styles -->
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <div id="matrix-bg"></div>
+
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-user-secret" style="font-size: 40px; color: var(--matrix-green);"></i>
+                    <h1 class="hacker-text">ANONSHOP</h1>
+                </div>
+
+                <nav class="main-nav">
+                    <ul>
+                        <li><a href="#" class="active">HOME</a></li>
+                        <li><a href="#products">PRODUCTS</a></li>
+                        <li><a href="#categories">CATEGORIES</a></li>
+
+                        <li><a href="#" onclick="showOrders()">ORDERS</a></li>
+                        <li><a href="#" onclick="showSupport()">SUPPORT</a></li>
+                    </ul>
+                </nav>
+
+                <div class="user-controls">
+                    <div class="user-info" id="userInfo">
+                        <i class="fas fa-user-secret"></i>
+                        <span id="username">GUEST</span>
+                        <div class="balance" id="userBalance">$0.00</div>
+                    </div>
+
+
+
+                    <div id="guestControls" style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="showAuthModal()">
+                            <i class="fas fa-sign-in-alt"></i> LOGIN
+                        </button>
+                    </div>
+                    <div class="cart-trigger" onclick="showCart()"
+                        style="position: relative; cursor: pointer; color: var(--matrix-green); font-size: 1.5rem; margin-right: 15px; display: flex; align-items: center;">
+                        <i class="fas fa-shopping-basket"></i>
+                        <span id="cartCount"
+                            style="position: absolute; top: -8px; right: -8px; background: var(--accent-color); color: #000; font-size: 0.7rem; font-weight: bold; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid #000;">0</span>
+                    </div>
+                    <div id="userProfileBtn" style="display: none;">
+                        <button class="btn btn-secondary" onclick="showProfileModal()">
+                            <i class="fas fa-user"></i> PROFILE
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h2 class="hacker-text">ANONSHOP MARKET</h2>
+            <p class="neon-glow">ULTIMATE DIGITAL MARKETPLACE • SECURE • ANONYMOUS • TRUSTED</p>
+            <div style="margin-top: 40px;" id="heroButtons">
+                <button class="btn btn-primary" id="heroRegisterBtn" style="margin-right: 15px;"
+                    onclick="showAuthModal()">
+                    <i class="fas fa-user-plus"></i> CREATE ACCOUNT
+                </button>
+                <button class="btn btn-secondary" onclick="scrollToProducts()">
+                    <i class="fas fa-shopping-cart"></i> BROWSE PRODUCTS
+                </button>
+            </div>
+
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalProducts">0</div>
+                    <div class="stat-label">PREMIUM PRODUCTS</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalUsers">15,892</div>
+                    <div class="stat-label">ACTIVE USERS</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="successRate">99.8%</div>
+                    <div class="stat-label">SUCCESS RATE</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+    <section id="categories" class="categories">
+        <div class="container">
+            <h2 class="section-title hacker-text">CATEGORIES</h2>
+            <div class="categories-grid">
+                <div class="category-card" onclick="filterProducts('bank-logs')">
+                    <div class="category-image">
+                        <img src="images/chase_bank.png" alt="Bank Logs">
+                    </div>
+                    <div class="category-overlay"></div>
+                    <div class="category-info">
+                        <i class="fas fa-university category-icon"></i>
+                        <h3>BANK LOGS</h3>
+                        <p>Verified bank accounts</p>
+                    </div>
+                </div>
+                <div class="category-card" onclick="filterProducts('cashapp')">
+                    <div class="category-image">
+                        <img src="images/cashapp.png" alt="CashApp">
+                    </div>
+                    <div class="category-overlay"></div>
+                    <div class="category-info">
+                        <i class="fas fa-money-bill-wave category-icon"></i>
+                        <h3>CASHAPP</h3>
+                        <p>Verified Cashapp logs</p>
+                    </div>
+                </div>
+                <div class="category-card" onclick="filterProducts('coinbase')">
+                    <div class="category-image">
+                        <img src="images/coinbase.png" alt="Coinbase">
+                    </div>
+                    <div class="category-overlay"></div>
+                    <div class="category-info">
+                        <i class="fab fa-bitcoin category-icon"></i>
+                        <h3>COINBASE</h3>
+                        <p>Crypto accounts</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="products" class="products-section">
+        <div class="container">
+            <h2 class="section-title hacker-text">PREMIUM PRODUCTS</h2>
+            <div class="products-filter">
+                <button class="filter-btn active" onclick="filterProducts('all')">ALL</button>
+                <button class="filter-btn" onclick="filterProducts('bank-logs')">BANK LOGS</button>
+                <button class="filter-btn" onclick="filterProducts('cashapp')">CASHAPP</button>
+                <button class="filter-btn" onclick="filterProducts('coinbase')">COINBASE</button>
+            </div>
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Modals -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content" style="max-width: 650px; background: rgba(0,10,0,0.98);">
+            <button class="modal-close" onclick="closePaymentModal()">&times;</button>
+
+            <div class="payment-card">
+                <div class="payment-header-custom">
+                    <h3 class="hacker-text" style="margin: 0; font-size: 1.5rem;"><i class="fab fa-bitcoin"
+                            style="color: #f7931a;"></i> BITCOIN GATEWAY</h3>
+                    <div style="text-align: right;">
+                        <div id="paymentTimer" style="font-weight: 900; color: var(--matrix-green); font-size: 1.2rem;">
+                            15:00</div>
+                        <div class="timer-wrapper">
+                            <div id="timerProgress" class="timer-progress"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="payment-grid-custom">
+                    <div class="asset-panel">
+                        <div style="font-size: 0.75rem; color: #888; letter-spacing: 2px;">SEND EXACT AMOUNT</div>
+                        <div id="modalAmountBTC" class="asset-value">0.00000000 BTC</div>
+                        <div style="font-size: 0.9rem; color: #666;" id="modalAmountUSD">($0.00)</div>
+
+                        <div style="margin-top: 25px; border-top: 1px solid rgba(0,255,0,0.1); padding-top: 15px;">
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px;">
+                                <span>ORDER:</span>
+                                <span id="modalProductName"
+                                    style="color: var(--matrix-green); text-align: right; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">-</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                                <span>RATE:</span>
+                                <span id="modalExchangeRate" style="color: #888;">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="qr-panel">
+                        <div class="qr-scan-line"></div>
+                        <div id="bitcoinQr"></div>
+                    </div>
+                </div>
+
+                <div class="address-panel">
+                    <div style="font-size: 0.7rem; color: #666; margin-bottom: 5px; letter-spacing: 1px;">BITCOIN
+                        RECEIVING ADDRESS</div>
+                    <div id="bitcoinAddress" class="address-text">bc1qnfhltef8evarpamc7ge8hlp9mgpk5desnjw8rx</div>
+                    <i class="fas fa-copy copy-icon-btn" onclick="copyBitcoinAddress()"></i>
+                </div>
+
+                <div
+                    style="text-align: center; background: rgba(0, 255, 0, 0.05); padding: 15px; border-radius: 8px; border: 1px dashed rgba(0, 255, 0, 0.3);">
+                    <p
+                        style="color: var(--matrix-green); font-size: 0.85rem; margin: 0; line-height: 1.5; letter-spacing: 1px;">
+                        <i class="fas fa-info-circle"></i> SYSTEM: UPON BLOCKCHAIN CONFIRMATION, YOUR ITEM WILL BE
+                        AUTOMATICALLY DELIVERED TO YOUR REGISTERED EMAIL ADDRESS.
+                    </p>
+                </div>
+
+                <div class="trust-badges">
+                    <span><i class="fas fa-shield-alt"></i> ENCRYPTED</span>
+                    <span><i class="fas fa-check-circle"></i> VERIFIED</span>
+                    <span><i class="fas fa-lock"></i> NON-CUSTODIAL</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="authModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+            <div id="loginForm">
+                <h3 class="modal-title hacker-text">USER LOGIN</h3>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="color: var(--matrix-green); font-size: 0.8rem;">EMAIL ADDRESS</label>
+                    <input type="email" id="loginEmail" class="form-control" placeholder="your@email.com">
+                </div>
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label style="color: var(--matrix-green); font-size: 0.8rem;">PASSWORD</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary" onclick="handleSimpleLogin()" style="width: 100%;">LOGIN</button>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="btn btn-secondary" onclick="switchToSimpleRegister()" style="width: 100%;">CREATE
+                        ACCOUNT</button>
+                </div>
+            </div>
+
+            <div id="registerForm" style="display: none;">
+                <h3 class="modal-title hacker-text">USER REGISTER</h3>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label style="color: var(--matrix-green); font-size: 0.8rem;">CODENAME (USERNAME)</label>
+                    <input type="text" id="regUsername" class="form-control" placeholder="User_123">
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label style="color: var(--matrix-green); font-size: 0.8rem;">EMAIL (GMAIL)</label>
+                    <input type="email" id="regEmail" class="form-control" placeholder="your@gmail.com">
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label style="color: var(--matrix-green); font-size: 0.8rem;">PASSWORD</label>
+                    <input type="password" id="regPassword" class="form-control" placeholder="Min 8 characters">
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="color: var(--matrix-green); font-size: 0.8rem;">CONFIRM PASSWORD</label>
+                    <input type="password" id="regConfirm" class="form-control" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary" onclick="handleSimpleRegister()" style="width: 100%;">REGISTER</button>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="btn btn-secondary" onclick="switchToSimpleLogin()" style="width: 100%;">BACK TO
+                        LOGIN</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <button class="modal-close" onclick="closeCart()">&times;</button>
+            <h3 class="modal-title hacker-text">YOUR CART</h3>
+            <div id="cartItemsList"
+                style="margin: 20px 0; max-height: 300px; overflow-y: auto; border: 1px solid rgba(0,255,0,0.1); border-radius: 5px; padding: 10px;">
+                <!-- Cart items will be injected here -->
+            </div>
+            <div style="border-top: 1px solid rgba(0,255,0,0.3); padding-top: 20px; margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 1.2rem;">
+                    <span>ESTIMATED TOTAL:</span>
+                    <span id="cartTotalUSD" style="color: var(--matrix-green); font-weight: bold;">$0.00</span>
+                </div>
+                <button class="btn btn-primary" onclick="initiateCartPurchase()" style="width: 100%;">
+                    <i class="fas fa-bitcoin"></i> INITIALIZE PURCHASE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <button class="modal-close" onclick="closeProfileModal()">&times;</button>
+            <h3 class="modal-title hacker-text">USER PROFILE</h3>
+            <div
+                style="background: rgba(0, 255, 0, 0.05); border: 1px solid var(--matrix-green); padding: 25px; border-radius: 10px; margin-top: 20px; text-align: center;">
+                <div style="font-size: 4rem; color: var(--matrix-green); margin-bottom: 15px;"><i
+                        class="fas fa-user-circle"></i></div>
+                <div style="margin-bottom: 20px;">
+                    <div style="font-size: 1.8rem; font-weight: bold; color: var(--matrix-green);" id="profileUsername">
+                        GUEST</div>
+                    <div style="font-size: 1rem; color: #888;" id="profileEmail">guest@gmail.com</div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;">
+                    <div
+                        style="padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(0,255,0,0.3); border-radius: 8px;">
+                        <div style="font-size: 0.7rem; color: #666; margin-bottom: 5px; letter-spacing: 1px;">SITE
+                            BALANCE</div>
+                        <div style="font-size: 1.4rem; color: var(--matrix-green); font-weight: bold;"
+                            id="profileBalance">$0.00</div>
+                    </div>
+                    <div
+                        style="padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(0,255,0,0.3); border-radius: 8px;">
+                        <div style="font-size: 0.7rem; color: #666; margin-bottom: 5px; letter-spacing: 1px;">BITCOIN
+                        </div>
+                        <div style="font-size: 1rem; color: var(--warning-color); font-weight: bold;" id="profileBtc">
+                            0.0000 BTC</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()" style="width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i> LOGOUT FROM SYSTEM
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>ANONSHOP</h3>
+                    <p>Since 2016 • Secure & Anonymous</p>
+                </div>
+                <div class="footer-section">
+                    <h3>QUICK LINKS</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">HOME</a></li>
+                        <li><a href="#products">PRODUCTS</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">ANONSHOP &copy; 2024 • SECURE • ANONYMOUS • TRUSTED</div>
+        </div>
+    </footer>
+
+    <!-- Orders Modal -->
+    <div id="ordersModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <button class="modal-close" onclick="closeOrdersModal()">&times;</button>
+            <h3 class="modal-title hacker-text">ARCHIVED DISPATCHES</h3>
+            <div id="ordersList" style="margin-top: 20px; max-height: 400px; overflow-y: auto;">
+                <!-- Orders will be listed here -->
+                <div style="text-align: center; color: #666; padding: 40px;">SECURE ARCHIVE EMPTY</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Credit Card Detail Modal -->
+    <div id="cardDetailModal" class="modal">
+        <div class="modal-content" style="max-width: 450px; background: transparent; border: none; box-shadow: none;">
+            <button class="modal-close" onclick="closeCardDetail()"
+                style="color: #fff; top: -30px; right: 0;">&times;</button>
+
+            <div class="cyber-card">
+                <div class="card-chip"></div>
+                <div class="card-logo"><i class="fab fa-cc-visa"></i></div>
+                <div class="card-number" id="detailCardNumber">4532 **** **** 9012</div>
+                <div class="card-holder-area">
+                    <div style="font-size: 0.6rem; opacity: 0.6; margin-bottom: 5px;">ACCOUNT IDENTITY</div>
+                    <div class="card-holder" id="detailCardName">FIRSTNAME LASTNAME</div>
+                </div>
+                <div class="card-expiry">
+                    <div style="font-size: 0.6rem; opacity: 0.6; margin-bottom: 5px;">VALID</div>
+                    <div>12/28</div>
+                </div>
+            </div>
+
+            <div
+                style="margin-top: 30px; background: var(--darker-bg); border: 1px solid var(--matrix-green); padding: 20px; border-radius: 10px; text-align: center;">
+                <p style="color: var(--matrix-green); font-size: 0.9rem; margin-bottom: 15px;"><i
+                        class="fas fa-lock"></i> FULL ACCESS DATA TRANSMITTED TO YOUR EMAIL</p>
+                <button class="btn btn-secondary" onclick="closeCardDetail()" style="width: 100%;">ACKNOWLEDGE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notificationContainer"></div>
+    <script src="index.js"></script>
+</body>
+
+</html>
