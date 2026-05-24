@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VELTRON AI · Effects Lab</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  .fx-stage { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; }
+  .fx-stage img { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s ease; }
+  .fx-overlay { position: absolute; inset: 0; pointer-events: none; }
+  .fx-vignette  { box-shadow: inset 0 0 180px 50px rgba(0,0,0,0.85); }
+  .fx-letterbox::before, .fx-letterbox::after { content:''; position:absolute; left:0; right:0; height:14%; background:#000; }
+  .fx-letterbox::before { top:0; }
+  .fx-letterbox::after  { bottom:0; }
+  .fx-grain { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><filter id="n"><feTurbulence baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.35"/></svg>'); mix-blend-mode: overlay; }
+  .fx-vhs { background: repeating-linear-gradient( to bottom, rgba(255,255,255,0.04) 0 1px, transparent 1px 3px ); mix-blend-mode: overlay; animation: vhsScroll 0.4s steps(2) infinite; }
+  @keyframes vhsScroll { from { background-position: 0 0 } to { background-position: 0 6px } }
+  .fx-neon { box-shadow: inset 0 0 80px rgba(0,240,255,0.4), inset 0 0 120px rgba(180,0,255,0.4); }
+  .fx-flash { background: radial-gradient(circle at center, rgba(255,255,255,0.7), transparent 60%); animation: flash 1.6s ease-in-out infinite; }
+  @keyframes flash { 0%, 80%, 100% { opacity: 0 } 90% { opacity: 1 } }
+  .fx-shake { animation: shake 0.3s linear infinite; }
+  @keyframes shake { 0%,100%{transform:translate(0)} 25%{transform:translate(-2px,1px)} 50%{transform:translate(2px,-1px)} 75%{transform:translate(-1px,2px)} }
+  .fx-chromatic { filter: contrast(1.05); }
+  .fx-chromatic::after { content:''; position:absolute; inset:0; background:inherit; mix-blend-mode:screen; transform:translateX(3px); filter:hue-rotate(90deg); }
+</style>
+</head>
+<body>
+  <div class="bg-orbs"><span></span><span></span><span></span></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="logo"><span>V</span></div><div class="name">VELTRON AI</div></div>
+      <nav>
+        <a href="/index.html"        data-page="home">Home</a>
+        <a href="/editor-video.html" data-page="video">Video</a>
+        <a href="/editor-audio.html" data-page="audio">Audio</a>
+        <a href="/editor-text.html"  data-page="text">Text</a>
+        <a href="/editor-effects.html" data-page="effects">Effects</a>
+        <a href="/publishing.html"   data-page="publishing">Publishing</a>
+        <a href="/analytics.html"    data-page="analytics">Analytics</a>
+      </nav>
+      <div class="user-actions">
+        <span class="badge purple">Effects Lab</span>
+        <button class="btn" onclick="VELTRON.run('remove all effects')">Reset</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="editor-grid">
+        <section class="glass preview">
+          <div class="fx-stage" id="stage">
+            <img id="img" alt="preview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%2300f0ff'/><stop offset='1' stop-color='%23b400ff'/></linearGradient></defs><rect width='1280' height='720' fill='%23030308'/><circle cx='640' cy='360' r='220' fill='url(%23g)' opacity='0.7'/><text x='640' y='370' text-anchor='middle' fill='white' font-family='Inter' font-size='64' font-weight='800'>VELTRON FX</text></svg>" />
+            <div class="fx-overlay" id="overlay"></div>
+          </div>
+          <div class="preview-bar">
+            <div class="controls">
+              <button class="btn" onclick="loadSample('a')">Sample A</button>
+              <button class="btn" onclick="loadSample('b')">Sample B</button>
+              <button class="btn btn-primary" onclick="document.getElementById('imgInput').click()">Import Image</button>
+              <input type="file" accept="image/*" id="imgInput" hidden />
+            </div>
+            <div class="timecode" id="active">No effect</div>
+          </div>
+        </section>
+
+        <aside class="glass props">
+          <h3>Effect Library</h3>
+          <div class="grid cols-2 gap-8">
+            <button class="chip" onclick="VELTRON.run('add blur')">Blur</button>
+            <button class="chip" onclick="VELTRON.run('add glitch')">Glitch</button>
+            <button class="chip" onclick="VELTRON.run('add vignette')">Vignette</button>
+            <button class="chip" onclick="VELTRON.run('black and white')">B&W</button>
+            <button class="chip" onclick="VELTRON.run('sepia')">Sepia</button>
+            <button class="chip" onclick="VELTRON.run('slow motion')">Slow-mo</button>
+            <button class="chip" onclick="VELTRON.run('crossfade')">Crossfade</button>
+            <button class="chip" onclick="VELTRON.run('zoom blur')">Zoom Blur</button>
+            <button class="chip" onclick="VELTRON.run('chromatic aberration')">Chromatic</button>
+            <button class="chip" onclick="VELTRON.run('film grain')">Grain</button>
+            <button class="chip" onclick="VELTRON.run('vhs')">VHS</button>
+            <button class="chip" onclick="VELTRON.run('neon glow')">Neon</button>
+            <button class="chip" onclick="VELTRON.run('cinematic bars')">Letterbox</button>
+            <button class="chip" onclick="VELTRON.run('camera shake')">Shake</button>
+            <button class="chip" onclick="VELTRON.run('flash effect')">Flash</button>
+            <button class="chip" onclick="VELTRON.run('color grade cinematic')">LUT: Cinematic</button>
+          </div>
+
+          <h3>Stack</h3>
+          <ul id="stackList" class="muted" style="list-style:none;display:flex;flex-direction:column;gap:6px"></ul>
+
+          <div class="mt-24 flex between">
+            <button class="btn" onclick="VELTRON.run('remove effect')">↶ Remove last</button>
+            <button class="btn btn-danger" onclick="VELTRON.run('remove all effects')">Clear all</button>
+          </div>
+        </aside>
+
+        <section class="glass timeline">
+          <h3 class="section-title" style="font-size:1.1rem">Effect Lanes</h3>
+          <div class="timeline-ruler" id="ruler"></div>
+          <div class="timeline-track" id="track"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="voice-commands.js"></script>
+  <script>
+    const pp = document.getElementById('particles');
+    for (let i = 0; i < 24; i++) { const s = document.createElement('i'); s.style.left = Math.random()*100+'vw'; s.style.animationDuration=(8+Math.random()*12)+'s'; s.style.animationDelay=(-Math.random()*12)+'s'; s.style.background = Math.random()>0.5?'var(--neon-cyan)':'var(--neon-purple)'; s.style.boxShadow='0 0 8px '+s.style.background; pp.appendChild(s); }
+
+    VELTRON.init({ page: 'effects' });
+
+    const img = document.getElementById('img');
+    const overlay = document.getElementById('overlay');
+    const stack = []; // active effects
+    const stackList = document.getElementById('stackList');
+    const active = document.getElementById('active');
+    const ruler = document.getElementById('ruler'), track = document.getElementById('track');
+
+    function loadSample(which) {
+      const palettes = {
+        a: ['%2300f0ff','%23b400ff'],
+        b: ['%23ff2ad1','%232dffb0'],
+      };
+      const [c1, c2] = palettes[which];
+      img.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='" + c1 + "'/><stop offset='1' stop-color='" + c2 + "'/></linearGradient></defs><rect width='1280' height='720' fill='%23030308'/><circle cx='640' cy='360' r='280' fill='url(%23g)' opacity='0.8'/></svg>";
+    }
+    document.getElementById('imgInput').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) img.src = URL.createObjectURL(f); });
+
+    const FILTERS = {
+      blur:        () => 'blur(8px)',
+      bw:          () => 'grayscale(1)',
+      sepia:       () => 'sepia(1)',
+      'slow-mo':   () => 'brightness(1.05)',
+      'speed-ramp':() => 'brightness(1.05)',
+      crossfade:   () => 'opacity(0.85)',
+      'zoom-blur': () => 'blur(2px) saturate(1.2)',
+      lut:         () => 'contrast(1.1) saturate(1.15) hue-rotate(-10deg)',
+    };
+    const OVERLAY_CLASS = {
+      vignette: 'fx-vignette',
+      letterbox: 'fx-letterbox',
+      grain: 'fx-grain',
+      vhs: 'fx-vhs',
+      neon: 'fx-neon',
+      flash: 'fx-flash',
+      shake: 'fx-shake',
+      chromatic: 'fx-chromatic',
+      glitch: 'fx-vhs',
+    };
+
+    function applyStack() {
+      const filters = stack.map((e) => FILTERS[e.effect] ? FILTERS[e.effect]() : null).filter(Boolean).join(' ');
+      img.style.filter = filters || 'none';
+      overlay.className = 'fx-overlay';
+      stack.forEach((e) => { if (OVERLAY_CLASS[e.effect]) overlay.classList.add(OVERLAY_CLASS[e.effect]); });
+      img.classList.toggle('fx-shake', stack.some((e) => e.effect === 'shake'));
+      stackList.innerHTML = stack.map((e, i) =>
+        `<li>${i+1}. <span class="badge">${e.effect}</span> ${e.grade ? '· ' + e.grade : ''}</li>`).join('') || '<li class="muted">No effects active</li>';
+      active.textContent = stack.length ? stack.map((e) => e.effect).join(' + ') : 'No effect';
+      renderLanes();
+    }
+    function renderLanes() {
+      ruler.innerHTML = '';
+      for (let i = 0; i <= 6; i++) { const s = document.createElement('span'); s.textContent = (i*2) + 's'; ruler.appendChild(s); }
+      track.innerHTML = stack.map((e, i) => `<div class="timeline-clip effect" style="left:${i*14}%;width:13%">${e.effect}</div>`).join('');
+    }
+    applyStack();
+
+    VELTRON.on('fx:add', (e) => {
+      stack.push({ effect: e.detail.effect, grade: e.detail.grade || null });
+      applyStack();
+    });
+    VELTRON.on('fx:remove', (e) => {
+      if (e.detail?.all) stack.length = 0; else stack.pop();
+      applyStack();
+    });
+    VELTRON.on('fx:preview', () => VELTRON.toast('Previewing effect stack.', 'info'));
+  </script>
+</body>
+</html>
