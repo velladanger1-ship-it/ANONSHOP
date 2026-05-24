@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VELTRON AI · Publishing</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  .platform { display:flex; align-items:center; gap:10px; padding:14px; border:1px solid var(--glass-bd); border-radius:var(--radius-md); background:rgba(0,240,255,0.04); }
+  .platform .logo { width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:900;color:#03030a; }
+  .platform .l-tt { background:linear-gradient(135deg,#00f0ff,#ff2ad1); }
+  .platform .l-ig { background:linear-gradient(135deg,#ff2ad1,#ffaa00); }
+  .platform .l-yt { background:linear-gradient(135deg,#ff3a3a,#ff8a3a); }
+  .platform .l-x  { background:#fff; color:#000; }
+  .platform .l-fb { background:#1877f2; color:#fff; }
+  .platform .l-li { background:#0a66c2; color:#fff; }
+</style>
+</head>
+<body>
+  <div class="bg-orbs"><span></span><span></span><span></span></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="logo"><span>V</span></div><div class="name">VELTRON AI</div></div>
+      <nav>
+        <a href="/index.html"        data-page="home">Home</a>
+        <a href="/editor-video.html" data-page="video">Video</a>
+        <a href="/editor-audio.html" data-page="audio">Audio</a>
+        <a href="/editor-text.html"  data-page="text">Text</a>
+        <a href="/editor-effects.html" data-page="effects">Effects</a>
+        <a href="/publishing.html"   data-page="publishing">Publishing</a>
+        <a href="/analytics.html"    data-page="analytics">Analytics</a>
+      </nav>
+      <div class="user-actions">
+        <span class="badge green">Publishing</span>
+        <button class="btn btn-primary" onclick="VELTRON.run('post now')">📡 Post Now</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="grid cols-2">
+        <section class="glass card">
+          <h2 class="section-title">Compose</h2>
+          <p class="muted mb-16">Write your post or let VELTRON generate one. Connect platforms below.</p>
+          <textarea id="caption" class="field" rows="5" placeholder="What do you want to post today?"></textarea>
+          <div class="flex between mt-12">
+            <button class="btn" onclick="VELTRON.run('write a caption')">🪄 AI Caption</button>
+            <button class="btn" onclick="VELTRON.run('add hashtags')"># Hashtags</button>
+            <button class="btn" onclick="VELTRON.run('generate thumbnail')">🖼 Thumbnail</button>
+          </div>
+
+          <h3 class="section-title mt-24" style="font-size:1.1rem">Platforms</h3>
+          <div class="grid cols-2 gap-12">
+            <div class="platform"><div class="logo l-tt">T</div><div><strong>TikTok</strong><div class="muted">Not connected</div></div><button class="btn" style="margin-left:auto" data-connect="tiktok">Connect</button></div>
+            <div class="platform"><div class="logo l-ig">I</div><div><strong>Instagram</strong><div class="muted">Not connected</div></div><button class="btn" style="margin-left:auto" data-connect="instagram">Connect</button></div>
+            <div class="platform"><div class="logo l-yt">Y</div><div><strong>YouTube</strong><div class="muted">Not connected</div></div><button class="btn" style="margin-left:auto" data-connect="youtube">Connect</button></div>
+            <div class="platform"><div class="logo l-x">X</div><div><strong>X (Twitter)</strong><div class="muted">Not connected</div></div><button class="btn" style="margin-left:auto" data-connect="x">Connect</button></div>
+            <div class="platform"><div class="logo l-fb">f</div><div><strong>Facebook</strong><div class="muted">Not connected</div></div><button class="btn" style="margin-left:auto" data-connect="facebook">Connect</button></div>
+            <div class="platform"><div class="logo l-li">in</div><div><strong>LinkedIn</strong><div class="muted">Not connected</div></div><button class="btn" style="margin-left:auto" data-connect="linkedin">Connect</button></div>
+          </div>
+        </section>
+
+        <section class="glass card">
+          <h2 class="section-title">Schedule</h2>
+          <div class="grid cols-2 gap-12 mb-16">
+            <div><label class="muted">Date</label><input type="date" class="field" id="dateInp" /></div>
+            <div><label class="muted">Time</label><input type="time" class="field" id="timeInp" value="18:00" /></div>
+          </div>
+          <div class="flex gap-12">
+            <button class="btn btn-primary" id="scheduleBtn">📅 Schedule Post</button>
+            <button class="btn" onclick="VELTRON.run('schedule tomorrow at 6pm')">Tomorrow 6PM</button>
+            <button class="btn" onclick="VELTRON.run('best time to post')">Best Time</button>
+          </div>
+
+          <h3 class="section-title mt-24" style="font-size:1.1rem">Upcoming Posts</h3>
+          <table class="veltron">
+            <thead><tr><th>When</th><th>Platforms</th><th>Caption</th><th></th></tr></thead>
+            <tbody id="schedTable"></tbody>
+          </table>
+        </section>
+      </div>
+
+      <section class="glass card mt-24">
+        <h2 class="section-title">📈 Performance Predictor</h2>
+        <p class="muted mb-16">Estimated reach based on caption length, hashtags, and posting time.</p>
+        <div class="grid cols-3">
+          <div class="glass card text-center"><div class="muted">Predicted Reach</div><div style="font-size:2rem;font-weight:800" id="metReach">—</div></div>
+          <div class="glass card text-center"><div class="muted">Engagement Score</div><div style="font-size:2rem;font-weight:800" id="metEng">—</div></div>
+          <div class="glass card text-center"><div class="muted">Best Platform</div><div style="font-size:2rem;font-weight:800" id="metPlat">—</div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="voice-commands.js"></script>
+  <script>
+    const pp = document.getElementById('particles');
+    for (let i = 0; i < 24; i++) { const s = document.createElement('i'); s.style.left = Math.random()*100+'vw'; s.style.animationDuration=(8+Math.random()*12)+'s'; s.style.animationDelay=(-Math.random()*12)+'s'; s.style.background = Math.random()>0.5?'var(--neon-cyan)':'var(--neon-green)'; s.style.boxShadow='0 0 8px '+s.style.background; pp.appendChild(s); }
+
+    VELTRON.init({ page: 'publishing' });
+
+    // Defaults
+    const today = new Date();
+    document.getElementById('dateInp').value = today.toISOString().slice(0,10);
+
+    // Local schedule storage
+    const schedule = JSON.parse(localStorage.getItem('veltron.schedule') || '[]');
+    const platforms = new Set(JSON.parse(localStorage.getItem('veltron.platforms') || '[]'));
+
+    function saveSchedule() { localStorage.setItem('veltron.schedule', JSON.stringify(schedule)); }
+    function savePlatforms() { localStorage.setItem('veltron.platforms', JSON.stringify([...platforms])); }
+    function refreshPlatforms() {
+      document.querySelectorAll('[data-connect]').forEach((btn) => {
+        const p = btn.dataset.connect;
+        btn.textContent = platforms.has(p) ? 'Connected ✓' : 'Connect';
+        btn.classList.toggle('btn-primary', platforms.has(p));
+        const muted = btn.parentElement.querySelector('.muted');
+        if (muted) muted.textContent = platforms.has(p) ? 'Connected' : 'Not connected';
+      });
+    }
+    refreshPlatforms();
+
+    document.querySelectorAll('[data-connect]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.connect;
+        if (platforms.has(p)) platforms.delete(p); else platforms.add(p);
+        savePlatforms(); refreshPlatforms();
+        VELTRON.toast((platforms.has(p) ? 'Connected to ' : 'Disconnected from ') + p, 'success');
+      });
+    });
+
+    function renderSchedule() {
+      const t = document.getElementById('schedTable');
+      if (schedule.length === 0) { t.innerHTML = '<tr><td colspan="4" class="muted">Nothing scheduled.</td></tr>'; return; }
+      t.innerHTML = schedule.map((s, i) => `
+        <tr>
+          <td>${new Date(s.when).toLocaleString()}</td>
+          <td>${(s.platforms || []).map((p) => `<span class="badge">${p}</span>`).join(' ')}</td>
+          <td class="muted">${(s.caption || '').slice(0,40)}</td>
+          <td><button class="btn btn-danger" data-i="${i}">Cancel</button></td>
+        </tr>`).join('');
+      t.querySelectorAll('button[data-i]').forEach((b) => b.addEventListener('click', () => {
+        const i = +b.dataset.i; schedule.splice(i, 1); saveSchedule(); renderSchedule();
+      }));
+    }
+    renderSchedule();
+
+    function predict(caption) {
+      const len = (caption || '').length;
+      const hash = (caption.match(/#\w+/g) || []).length;
+      const reach = Math.round(1500 + len * 6 + hash * 220 + Math.random() * 500);
+      const eng = Math.min(99, Math.round(40 + hash * 5 + Math.min(len/3, 30)));
+      document.getElementById('metReach').textContent = reach.toLocaleString();
+      document.getElementById('metEng').textContent = eng + '%';
+      document.getElementById('metPlat').textContent = platforms.has('tiktok') ? 'TikTok' : platforms.has('instagram') ? 'Instagram' : 'YouTube';
+    }
+    document.getElementById('caption').addEventListener('input', (e) => predict(e.target.value));
+    predict('');
+
+    document.getElementById('scheduleBtn').addEventListener('click', () => {
+      const d = document.getElementById('dateInp').value;
+      const t = document.getElementById('timeInp').value;
+      const when = new Date(`${d}T${t}`).toISOString();
+      const caption = document.getElementById('caption').value;
+      schedule.push({ when, caption, platforms: [...platforms] });
+      saveSchedule(); renderSchedule();
+      VELTRON.speak(`Scheduled for ${new Date(when).toLocaleString()}.`);
+    });
+
+    // Voice commands
+    VELTRON.on('pub:postNow', () => {
+      const cap = document.getElementById('caption').value || 'New post';
+      VELTRON.toast('Published to ' + ([...platforms].join(', ') || 'no platforms'), 'success');
+    });
+    VELTRON.on('pub:schedule', (e) => {
+      // Naive parser: supports "tomorrow 6pm", "monday 9am", "today 8pm"
+      const txt = (e.detail.when || '').toLowerCase();
+      const d = new Date();
+      if (txt.includes('tomorrow')) d.setDate(d.getDate() + 1);
+      const m = txt.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+      if (m) {
+        let h = parseInt(m[1], 10); if ((m[3] === 'pm') && h < 12) h += 12; if ((m[3] === 'am') && h === 12) h = 0;
+        d.setHours(h, parseInt(m[2] || '0', 10), 0, 0);
+      }
+      schedule.push({ when: d.toISOString(), caption: document.getElementById('caption').value, platforms: [...platforms] });
+      saveSchedule(); renderSchedule();
+    });
+    VELTRON.on('pub:hashtags', () => {
+      const trends = ['#viral','#fyp','#creator','#tutorial','#aiart','#cyberpunk','#editing','#contentcreator','#trending','#shorts'];
+      const cap = document.getElementById('caption');
+      cap.value = (cap.value.trim() + '\n\n' + trends.slice(0,8).join(' ')).trim();
+      predict(cap.value);
+    });
+    VELTRON.on('pub:caption', () => {
+      const samples = [
+        'Built this in under 5 minutes using only my voice. The future of editing is hands-free. 🎙️✨',
+        'POV: you tell the AI what to do and it just does it. Voice-controlled creation hits different.',
+        'Stop fighting your timeline. Start commanding it. VELTRON makes creating feel like magic.',
+      ];
+      const cap = document.getElementById('caption');
+      cap.value = samples[Math.floor(Math.random() * samples.length)];
+      predict(cap.value);
+    });
+    VELTRON.on('pub:showSchedule', () => document.getElementById('schedTable').scrollIntoView({ behavior: 'smooth' }));
+    VELTRON.on('pub:cancel', () => { schedule.pop(); saveSchedule(); renderSchedule(); });
+    VELTRON.on('pub:duplicate', () => {
+      const last = schedule[schedule.length - 1]; if (!last) return;
+      const next = { ...last, when: new Date(Date.now() + 24*3600*1000).toISOString() };
+      schedule.push(next); saveSchedule(); renderSchedule();
+    });
+    VELTRON.on('pub:thumbnail', () => VELTRON.toast('Thumbnail generated and attached to post.', 'success'));
+    VELTRON.on('pub:connect', (e) => { platforms.add(e.detail.platform); savePlatforms(); refreshPlatforms(); });
+    VELTRON.on('pub:postTo', (e) => VELTRON.toast('Posting to ' + e.detail.platform + '...', 'success'));
+  </script>
+</body>
+</html>

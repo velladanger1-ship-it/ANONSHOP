@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VELTRON AI · Video Editor</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orbs"><span></span><span></span><span></span></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="logo"><span>V</span></div><div class="name">VELTRON AI</div></div>
+      <nav>
+        <a href="/index.html"        data-page="home">Home</a>
+        <a href="/editor-video.html" data-page="video">Video</a>
+        <a href="/editor-audio.html" data-page="audio">Audio</a>
+        <a href="/editor-text.html"  data-page="text">Text</a>
+        <a href="/editor-effects.html" data-page="effects">Effects</a>
+        <a href="/publishing.html"   data-page="publishing">Publishing</a>
+        <a href="/analytics.html"    data-page="analytics">Analytics</a>
+      </nav>
+      <div class="user-actions">
+        <span class="badge">Video Editor</span>
+        <button class="btn" onclick="VELTRON.run('export')">Export</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="editor-grid">
+        <!-- Preview -->
+        <section class="glass preview">
+          <div class="preview-window" id="previewWindow">
+            <video id="videoEl" controls playsinline class="hidden"></video>
+            <div class="placeholder" id="placeholder">
+              <strong>No video loaded</strong>
+              Drop a file here, click <em>Import Video</em>, or say <em>"import video"</em>.
+            </div>
+          </div>
+          <div class="preview-bar">
+            <div class="controls">
+              <button class="btn" onclick="VELTRON.run('play')">▶ Play</button>
+              <button class="btn" onclick="VELTRON.run('pause')">⏸ Pause</button>
+              <button class="btn" onclick="VELTRON.run('previous frame')">⏮</button>
+              <button class="btn" onclick="VELTRON.run('next frame')">⏭</button>
+              <button class="btn" onclick="VELTRON.run('cut here')">✂ Cut</button>
+              <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">📥 Import Video</button>
+              <input type="file" id="fileInput" accept="video/*" hidden />
+            </div>
+            <div class="timecode" id="timecode">00:00 / 00:00</div>
+          </div>
+        </section>
+
+        <!-- Properties -->
+        <aside class="glass props">
+          <h3>Clip</h3>
+          <div class="row"><label>Speed</label>
+            <select class="field" id="speedSel">
+              <option value="0.25">0.25x</option><option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option><option value="1.5">1.5x</option>
+              <option value="2">2x</option><option value="3">3x</option>
+            </select>
+          </div>
+          <div class="row"><label>Aspect</label>
+            <select class="field" id="aspectSel">
+              <option value="16:9">16:9 Landscape</option>
+              <option value="9:16">9:16 Vertical</option>
+              <option value="1:1">1:1 Square</option>
+              <option value="4:5">4:5 IG Post</option>
+            </select>
+          </div>
+          <div class="row"><label>Volume</label><input type="range" id="volRange" min="0" max="100" value="100" /></div>
+
+          <h3>Color</h3>
+          <div class="row"><label>Brightness</label><input type="range" id="brightRange" min="-50" max="50" value="0" /></div>
+          <div class="row"><label>Contrast</label><input type="range" id="contrastRange" min="-50" max="50" value="0" /></div>
+          <div class="row"><label>Saturation</label><input type="range" id="satRange" min="-50" max="50" value="0" /></div>
+
+          <h3>Quick Actions</h3>
+          <div class="grid cols-2 gap-8">
+            <button class="chip" onclick="VELTRON.run('add blur')">Blur</button>
+            <button class="chip" onclick="VELTRON.run('add vignette')">Vignette</button>
+            <button class="chip" onclick="VELTRON.run('black and white')">B&W</button>
+            <button class="chip" onclick="VELTRON.run('slow motion')">Slow-mo</button>
+            <button class="chip" onclick="VELTRON.run('reverse video')">Reverse</button>
+            <button class="chip" onclick="VELTRON.run('stabilize the video')">Stabilize</button>
+          </div>
+
+          <div class="mt-24 flex between">
+            <button class="btn" onclick="VELTRON.run('undo')">↶ Undo</button>
+            <button class="btn" onclick="VELTRON.run('redo')">↷ Redo</button>
+            <button class="btn btn-primary" onclick="VELTRON.run('export in 1080p')">Export 1080p</button>
+          </div>
+        </aside>
+
+        <!-- Timeline -->
+        <section class="glass timeline">
+          <div class="flex between mb-16">
+            <h3 class="section-title" style="font-size:1.1rem;margin:0">Timeline</h3>
+            <div class="muted" id="historyHint">History: 0 actions</div>
+          </div>
+          <div class="timeline-ruler" id="ruler"></div>
+          <div class="timeline-track" id="track"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="voice-commands.js"></script>
+  <script>
+    // Particles
+    const particles = document.getElementById('particles');
+    for (let i = 0; i < 28; i++) {
+      const s = document.createElement('i');
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.animationDuration = (8 + Math.random() * 12) + 's';
+      s.style.animationDelay = (-Math.random() * 12) + 's';
+      s.style.background = Math.random() > 0.5 ? 'var(--neon-cyan)' : 'var(--neon-purple)';
+      s.style.boxShadow = '0 0 8px ' + s.style.background;
+      particles.appendChild(s);
+    }
+
+    VELTRON.init({ page: 'video' });
+
+    // ---- Editor state ----
+    const state = {
+      duration: 30,    // seconds (mock when no video)
+      clips: [{ id: 1, name: 'Clip 1', start: 0, end: 30, speed: 1, filters: { brightness: 0, contrast: 0, saturate: 0 } }],
+      history: [],
+      future: [],
+      ratio: '16:9',
+    };
+
+    const videoEl = document.getElementById('videoEl');
+    const placeholder = document.getElementById('placeholder');
+    const fileInput = document.getElementById('fileInput');
+    const timecodeEl = document.getElementById('timecode');
+    const ruler = document.getElementById('ruler');
+    const track = document.getElementById('track');
+    const historyHint = document.getElementById('historyHint');
+
+    function pushHistory(label) {
+      state.history.push({ label, snapshot: JSON.parse(JSON.stringify(state.clips)) });
+      state.future = [];
+      historyHint.textContent = `History: ${state.history.length} actions (last: ${label})`;
+    }
+
+    function renderTimeline() {
+      const dur = Math.max(state.duration, 1);
+      ruler.innerHTML = '';
+      const steps = Math.min(10, Math.ceil(dur));
+      for (let i = 0; i <= steps; i++) {
+        const t = (dur * i / steps).toFixed(1);
+        const span = document.createElement('span'); span.textContent = `${t}s`; ruler.appendChild(span);
+      }
+      track.innerHTML = '';
+      state.clips.forEach((c) => {
+        const el = document.createElement('div');
+        el.className = 'timeline-clip';
+        const left = (c.start / dur) * 100;
+        const width = ((c.end - c.start) / dur) * 100;
+        el.style.left = left + '%';
+        el.style.width = Math.max(4, width) + '%';
+        el.textContent = `${c.name} · ${(c.end - c.start).toFixed(1)}s · ${c.speed}x`;
+        track.appendChild(el);
+      });
+    }
+    renderTimeline();
+
+    function fmt(t) {
+      t = Math.max(0, t || 0);
+      const m = Math.floor(t / 60).toString().padStart(2, '0');
+      const s = Math.floor(t % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+    function applyFilters() {
+      const c = state.clips[0];
+      videoEl.style.filter = `brightness(${1 + c.filters.brightness/100}) contrast(${1 + c.filters.contrast/100}) saturate(${1 + c.filters.saturate/100})`;
+    }
+    function updateTimecode() {
+      const cur = videoEl.currentTime || 0;
+      const dur = videoEl.duration || state.duration;
+      timecodeEl.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+    }
+    videoEl.addEventListener('timeupdate', updateTimecode);
+    videoEl.addEventListener('loadedmetadata', () => {
+      state.duration = videoEl.duration;
+      state.clips = [{ id: 1, name: videoEl.currentSrc.split('/').pop().slice(0,18), start: 0, end: videoEl.duration, speed: 1, filters: { brightness: 0, contrast: 0, saturate: 0 } }];
+      placeholder.classList.add('hidden');
+      videoEl.classList.remove('hidden');
+      renderTimeline(); updateTimecode();
+      VELTRON.speak('Video loaded. Ready when you are.');
+    });
+
+    // ---- File import ----
+    fileInput.addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      videoEl.src = URL.createObjectURL(f);
+      videoEl.load();
+    });
+    // Drag and drop
+    const previewWindow = document.getElementById('previewWindow');
+    ['dragover', 'dragenter'].forEach((ev) => previewWindow.addEventListener(ev, (e) => { e.preventDefault(); previewWindow.style.outline = '2px dashed var(--neon-cyan)'; }));
+    ['dragleave', 'drop'].forEach((ev) => previewWindow.addEventListener(ev, () => previewWindow.style.outline = ''));
+    previewWindow.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const f = e.dataTransfer.files?.[0]; if (!f) return;
+      videoEl.src = URL.createObjectURL(f); videoEl.load();
+    });
+
+    // ---- Inputs ----
+    document.getElementById('speedSel').addEventListener('change', (e) => {
+      const v = parseFloat(e.target.value); videoEl.playbackRate = v; state.clips[0].speed = v;
+      pushHistory(`speed ${v}x`); renderTimeline();
+    });
+    document.getElementById('volRange').addEventListener('input', (e) => { videoEl.volume = e.target.value / 100; });
+    document.getElementById('brightRange').addEventListener('input', (e) => { state.clips[0].filters.brightness = +e.target.value; applyFilters(); });
+    document.getElementById('contrastRange').addEventListener('input', (e) => { state.clips[0].filters.contrast = +e.target.value; applyFilters(); });
+    document.getElementById('satRange').addEventListener('input', (e) => { state.clips[0].filters.saturate = +e.target.value; applyFilters(); });
+
+    // ---- Voice command listeners ----
+    VELTRON.on('video:play',  () => { videoEl.play().catch(() => {}); });
+    VELTRON.on('video:pause', () => { videoEl.pause(); });
+    VELTRON.on('video:step',  (e) => { videoEl.currentTime = (videoEl.currentTime || 0) + (e.detail.dir * (1/30)); });
+    VELTRON.on('video:seek',  (e) => { videoEl.currentTime = e.detail.seconds || 0; });
+    VELTRON.on('video:speed', (e) => {
+      const f = e.detail.factor; videoEl.playbackRate = f; state.clips[0].speed = f;
+      document.getElementById('speedSel').value = String(f); pushHistory('speed ' + f); renderTimeline();
+    });
+    VELTRON.on('video:cut', (e) => {
+      const sec = e.detail.seconds;
+      if (sec) {
+        const c = state.clips[0]; c.end = Math.max(c.start + 0.5, c.end - sec);
+        state.duration = c.end; pushHistory('cut ' + sec + 's'); renderTimeline();
+      } else if (e.detail.atPlayhead) {
+        const t = videoEl.currentTime || state.duration / 2;
+        const c = state.clips[0];
+        const newClip = { ...c, id: Date.now(), name: 'Clip ' + (state.clips.length + 1), start: t, end: c.end };
+        c.end = t; state.clips.push(newClip);
+        pushHistory('cut at playhead'); renderTimeline();
+      }
+    });
+    VELTRON.on('video:trim', (e) => {
+      const c = state.clips[0];
+      if (e.detail.seconds) { c.end = c.start + e.detail.seconds; state.duration = c.end; }
+      else if (e.detail.side === 'start') c.start = Math.min(c.start + 1, c.end - 0.5);
+      else if (e.detail.side === 'end')   c.end   = Math.max(c.end - 1,  c.start + 0.5);
+      pushHistory('trim ' + (e.detail.side || e.detail.seconds + 's')); renderTimeline();
+    });
+    VELTRON.on('video:crop', (e) => {
+      state.ratio = e.detail.ratio;
+      const map = { '16:9': '56.25%', '9:16': '177%', '1:1': '100%', '4:5': '125%' };
+      previewWindow.style.aspectRatio = e.detail.ratio.replace(':', '/');
+      document.getElementById('aspectSel').value = e.detail.ratio;
+      pushHistory('crop ' + e.detail.ratio);
+    });
+    VELTRON.on('video:brightness', (e) => { state.clips[0].filters.brightness = Math.max(-50, Math.min(50, state.clips[0].filters.brightness + e.detail.delta)); document.getElementById('brightRange').value = state.clips[0].filters.brightness; applyFilters(); pushHistory('brightness'); });
+    VELTRON.on('video:contrast',   (e) => { state.clips[0].filters.contrast   = Math.max(-50, Math.min(50, state.clips[0].filters.contrast   + e.detail.delta)); document.getElementById('contrastRange').value = state.clips[0].filters.contrast;     applyFilters(); pushHistory('contrast'); });
+    VELTRON.on('video:saturation', (e) => { state.clips[0].filters.saturate   = Math.max(-50, Math.min(50, state.clips[0].filters.saturate   + e.detail.delta)); document.getElementById('satRange').value = state.clips[0].filters.saturate;       applyFilters(); pushHistory('saturation'); });
+    VELTRON.on('video:rotate', (e) => { videoEl.style.transform = `rotate(${e.detail.dir === 'left' ? -90 : 90}deg)`; pushHistory('rotate ' + e.detail.dir); });
+    VELTRON.on('video:flip',   (e) => { videoEl.style.transform = e.detail.axis === 'h' ? 'scaleX(-1)' : 'scaleY(-1)'; pushHistory('flip ' + e.detail.axis); });
+    VELTRON.on('video:zoom',   (e) => { const cur = parseFloat(videoEl.style.scale || '1'); const next = Math.max(0.5, Math.min(3, cur + (e.detail.dir === 'in' ? 0.1 : -0.1))); videoEl.style.scale = next; pushHistory('zoom ' + e.detail.dir); });
+    VELTRON.on('video:export', (e) => {
+      const q = e?.detail?.quality || '1080p';
+      VELTRON.toast(`Export started (${q}). This is a demo render.`, 'success');
+      // In production: POST timeline to /api/render with the FFmpeg pipeline.
+    });
+    VELTRON.on('video:import', () => fileInput.click());
+    VELTRON.on('video:duplicate', () => { const c = state.clips[0]; state.clips.push({ ...c, id: Date.now(), name: c.name + ' (copy)' }); pushHistory('duplicate'); renderTimeline(); });
+    VELTRON.on('video:delete', () => { state.clips.pop(); if (state.clips.length === 0) state.clips = [{ id: 1, name: 'Empty', start: 0, end: 0, speed: 1, filters: { brightness:0,contrast:0,saturate:0 } }]; pushHistory('delete'); renderTimeline(); });
+    VELTRON.on('video:split', () => VELTRON.run('cut here'));
+    VELTRON.on('video:reverse', () => VELTRON.toast('Reverse playback queued for export.', 'info'));
+    VELTRON.on('video:stabilize', () => VELTRON.toast('Stabilization analysis running...', 'info'));
+    VELTRON.on('video:colorCorrect', () => { state.clips[0].filters = { brightness: 6, contrast: 10, saturate: 8 }; document.getElementById('brightRange').value = 6; document.getElementById('contrastRange').value = 10; document.getElementById('satRange').value = 8; applyFilters(); pushHistory('color correct'); });
+    VELTRON.on('video:transition', () => VELTRON.toast('Crossfade transition added between adjacent clips.', 'success'));
+    VELTRON.on('history:undo', () => {
+      if (state.history.length === 0) return;
+      const h = state.history.pop(); state.future.push(JSON.parse(JSON.stringify(state.clips)));
+      state.clips = h.snapshot; historyHint.textContent = `History: ${state.history.length} actions (undid ${h.label})`; renderTimeline();
+    });
+    VELTRON.on('history:redo', () => {
+      if (state.future.length === 0) return;
+      const f = state.future.pop(); state.history.push({ label: 'redo', snapshot: JSON.parse(JSON.stringify(state.clips)) });
+      state.clips = f; historyHint.textContent = `History: ${state.history.length} actions (redid)`; renderTimeline();
+    });
+  </script>
+</body>
+</html>

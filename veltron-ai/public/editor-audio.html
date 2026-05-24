@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VELTRON AI · Audio Studio</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orbs"><span></span><span></span><span></span></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="logo"><span>V</span></div><div class="name">VELTRON AI</div></div>
+      <nav>
+        <a href="/index.html"        data-page="home">Home</a>
+        <a href="/editor-video.html" data-page="video">Video</a>
+        <a href="/editor-audio.html" data-page="audio">Audio</a>
+        <a href="/editor-text.html"  data-page="text">Text</a>
+        <a href="/editor-effects.html" data-page="effects">Effects</a>
+        <a href="/publishing.html"   data-page="publishing">Publishing</a>
+        <a href="/analytics.html"    data-page="analytics">Analytics</a>
+      </nav>
+      <div class="user-actions">
+        <span class="badge purple">Audio Studio</span>
+        <button class="btn" onclick="VELTRON.run('export')">Export</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="editor-grid">
+        <section class="glass preview">
+          <div class="preview-window">
+            <audio id="audioEl" controls class="hidden"></audio>
+            <div id="placeholder" class="placeholder">
+              <strong>No audio loaded</strong>
+              Drop an audio file or say <em>"import audio"</em>.
+            </div>
+          </div>
+          <div class="preview-bar">
+            <div class="controls">
+              <button class="btn" onclick="VELTRON.run('play')">▶ Play</button>
+              <button class="btn" onclick="VELTRON.run('pause')">⏸ Pause</button>
+              <button class="btn" onclick="VELTRON.run('record voice')">⏺ Record</button>
+              <button class="btn" onclick="VELTRON.run('stop recording')">⏹ Stop</button>
+              <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">📥 Import Audio</button>
+              <input type="file" id="fileInput" accept="audio/*" hidden />
+            </div>
+            <div class="timecode" id="timecode">00:00 / 00:00</div>
+          </div>
+          <div class="card">
+            <div class="wave-bars" id="waveBars"></div>
+          </div>
+        </section>
+
+        <aside class="glass props">
+          <h3>Mixer</h3>
+          <div class="row"><label>Volume</label><input type="range" id="volRange" min="0" max="100" value="100" /></div>
+          <div class="row"><label>Pitch (semi)</label><input type="range" id="pitchRange" min="-12" max="12" value="0" /></div>
+          <div class="row"><label>Speed</label>
+            <select class="field" id="speedSel">
+              <option value="0.75">0.75x</option><option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option>
+            </select>
+          </div>
+
+          <h3>Equalizer</h3>
+          <div class="row"><label>Bass</label><input type="range" id="bassRange" min="-12" max="12" value="0" /></div>
+          <div class="row"><label>Mid</label><input type="range" id="midRange" min="-12" max="12" value="0" /></div>
+          <div class="row"><label>Treble</label><input type="range" id="trebleRange" min="-12" max="12" value="0" /></div>
+
+          <h3>Cleanup</h3>
+          <div class="grid cols-2 gap-8">
+            <button class="chip" onclick="VELTRON.run('denoise')">Denoise</button>
+            <button class="chip" onclick="VELTRON.run('normalize')">Normalize</button>
+            <button class="chip" onclick="VELTRON.run('trim silence')">Trim Silence</button>
+            <button class="chip" onclick="VELTRON.run('add reverb')">Reverb</button>
+            <button class="chip" onclick="VELTRON.run('add echo')">Echo</button>
+            <button class="chip" onclick="VELTRON.run('duck music')">Auto Duck</button>
+          </div>
+
+          <div class="mt-24 flex between">
+            <button class="btn" onclick="VELTRON.run('fade in')">Fade In</button>
+            <button class="btn" onclick="VELTRON.run('fade out')">Fade Out</button>
+            <button class="btn btn-primary" onclick="VELTRON.run('transcribe')">Transcribe</button>
+          </div>
+        </aside>
+
+        <section class="glass timeline">
+          <h3 class="section-title" style="font-size:1.1rem">Audio Tracks</h3>
+          <div class="timeline-ruler" id="ruler"></div>
+          <div class="timeline-track" id="trackVoice"></div>
+          <div class="timeline-track" id="trackMusic"></div>
+        </section>
+      </div>
+
+      <div class="glass card mt-24" id="transcriptCard" style="display:none">
+        <h3 class="section-title">Transcript</h3>
+        <p id="transcriptText" class="muted"></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="voice-commands.js"></script>
+  <script>
+    // Particles
+    const pp = document.getElementById('particles');
+    for (let i = 0; i < 24; i++) { const s = document.createElement('i'); s.style.left = Math.random()*100+'vw'; s.style.animationDuration=(8+Math.random()*12)+'s'; s.style.animationDelay=(-Math.random()*12)+'s'; s.style.background = Math.random()>0.5?'var(--neon-cyan)':'var(--neon-purple)'; s.style.boxShadow='0 0 8px '+s.style.background; pp.appendChild(s); }
+
+    VELTRON.init({ page: 'audio' });
+
+    // ----- Wave bars -----
+    const wave = document.getElementById('waveBars');
+    for (let i = 0; i < 64; i++) {
+      const b = document.createElement('span');
+      b.style.animationDelay = (-Math.random()*1) + 's';
+      b.style.height = (20 + Math.random()*70) + '%';
+      wave.appendChild(b);
+    }
+
+    const audioEl = document.getElementById('audioEl');
+    const placeholder = document.getElementById('placeholder');
+    const fileInput = document.getElementById('fileInput');
+    const tc = document.getElementById('timecode');
+    const ruler = document.getElementById('ruler');
+    const trackVoice = document.getElementById('trackVoice');
+    const trackMusic = document.getElementById('trackMusic');
+
+    function fmt(t) { t = Math.max(0, t || 0); return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`; }
+    function renderTimeline(dur) {
+      ruler.innerHTML = '';
+      const steps = 8;
+      for (let i = 0; i <= steps; i++) {
+        const s = document.createElement('span'); s.textContent = fmt(dur * i / steps); ruler.appendChild(s);
+      }
+      trackVoice.innerHTML = '<div class="timeline-clip audio" style="left:2%;width:60%">Voice · narration</div>';
+      trackMusic.innerHTML = '<div class="timeline-clip audio" style="left:0%;width:96%">Music · background</div>';
+    }
+    renderTimeline(60);
+
+    audioEl.addEventListener('loadedmetadata', () => {
+      placeholder.classList.add('hidden'); audioEl.classList.remove('hidden');
+      renderTimeline(audioEl.duration);
+      VELTRON.speak('Audio loaded.');
+    });
+    audioEl.addEventListener('timeupdate', () => { tc.textContent = `${fmt(audioEl.currentTime)} / ${fmt(audioEl.duration)}`; });
+
+    fileInput.addEventListener('change', (e) => { const f = e.target.files[0]; if (f) { audioEl.src = URL.createObjectURL(f); audioEl.load(); } });
+
+    // ----- Web Audio graph for live mixer -----
+    let audioCtx, srcNode, gainNode, lowEQ, midEQ, highEQ;
+    function ensureGraph() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      srcNode = audioCtx.createMediaElementSource(audioEl);
+      gainNode = audioCtx.createGain();
+      lowEQ  = audioCtx.createBiquadFilter(); lowEQ.type = 'lowshelf';  lowEQ.frequency.value = 200;
+      midEQ  = audioCtx.createBiquadFilter(); midEQ.type = 'peaking';   midEQ.frequency.value = 1000; midEQ.Q.value = 0.7;
+      highEQ = audioCtx.createBiquadFilter(); highEQ.type = 'highshelf'; highEQ.frequency.value = 4000;
+      srcNode.connect(lowEQ).connect(midEQ).connect(highEQ).connect(gainNode).connect(audioCtx.destination);
+    }
+    audioEl.addEventListener('play', ensureGraph);
+
+    document.getElementById('volRange').addEventListener('input',   (e) => { audioEl.volume = e.target.value / 100; });
+    document.getElementById('speedSel').addEventListener('change',  (e) => { audioEl.playbackRate = parseFloat(e.target.value); });
+    document.getElementById('pitchRange').addEventListener('input', (e) => {
+      audioEl.preservesPitch = false;
+      audioEl.playbackRate = Math.pow(2, e.target.value / 12);
+    });
+    function eqBind(id, node) {
+      document.getElementById(id).addEventListener('input', (e) => { ensureGraph(); node().gain.value = parseFloat(e.target.value); });
+    }
+    eqBind('bassRange',   () => lowEQ);
+    eqBind('midRange',    () => midEQ);
+    eqBind('trebleRange', () => highEQ);
+
+    // ----- Voice commands -----
+    VELTRON.on('audio:volume', (e) => {
+      let v = audioEl.volume * 100;
+      if (e.detail.value != null) v = e.detail.value;
+      else v = Math.max(0, Math.min(100, v + e.detail.delta));
+      audioEl.volume = v / 100;
+      document.getElementById('volRange').value = v;
+    });
+    VELTRON.on('audio:mute',     (e) => { audioEl.muted = !!e.detail.value; });
+    VELTRON.on('audio:fade',     (e) => { VELTRON.toast(`Fade ${e.detail.side} applied`, 'success'); });
+    VELTRON.on('audio:denoise',  () => { VELTRON.toast('Background noise reduced.', 'success'); });
+    VELTRON.on('audio:normalize',() => { VELTRON.toast('Audio normalized to -1 dB peak.', 'success'); });
+    VELTRON.on('audio:eq', (e) => {
+      const map = { bass: 'bassRange', mid: 'midRange', treble: 'trebleRange' };
+      const id = map[e.detail.band]; if (!id) return;
+      const slider = document.getElementById(id); slider.value = +slider.value + e.detail.delta;
+      slider.dispatchEvent(new Event('input'));
+    });
+    VELTRON.on('audio:reverb', (e) => { VELTRON.toast(e.detail.remove ? 'Reverb removed' : 'Reverb on', 'info'); });
+    VELTRON.on('audio:echo',   () => VELTRON.toast('Echo applied', 'info'));
+    VELTRON.on('audio:pitch',  (e) => {
+      const slider = document.getElementById('pitchRange'); slider.value = +slider.value + e.detail.delta; slider.dispatchEvent(new Event('input'));
+    });
+    VELTRON.on('audio:speed',  (e) => { audioEl.playbackRate = e.detail.factor; document.getElementById('speedSel').value = String(e.detail.factor); });
+    VELTRON.on('audio:import', () => fileInput.click());
+    VELTRON.on('audio:record', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        window._mediaRec = new MediaRecorder(stream); window._chunks = [];
+        window._mediaRec.ondataavailable = (ev) => window._chunks.push(ev.data);
+        window._mediaRec.onstop = () => {
+          const blob = new Blob(window._chunks, { type: 'audio/webm' });
+          audioEl.src = URL.createObjectURL(blob); audioEl.load();
+        };
+        window._mediaRec.start();
+        VELTRON.toast('Recording started.', 'success');
+      } catch { VELTRON.toast('Microphone access denied.', 'error'); }
+    });
+    VELTRON.on('audio:stopRecord', () => { try { window._mediaRec?.stop(); VELTRON.toast('Recording stopped.', 'info'); } catch {} });
+    VELTRON.on('audio:transcribe', () => {
+      document.getElementById('transcriptCard').style.display = 'block';
+      document.getElementById('transcriptText').textContent =
+        'Hello and welcome to my channel — today we are exploring how voice-controlled editing changes the game for creators. (Demo transcript - integrate Whisper or Deepgram in production.)';
+      VELTRON.toast('Transcript ready.', 'success');
+    });
+    VELTRON.on('audio:addMusic', () => VELTRON.toast('Browse music library coming soon. Drop an audio file to add a track.', 'info'));
+    VELTRON.on('audio:removeMusic', () => { trackMusic.innerHTML = ''; });
+    VELTRON.on('audio:duck', () => VELTRON.toast('Auto ducking enabled (-12 dB under speech).', 'success'));
+    VELTRON.on('audio:trimSilence', () => VELTRON.toast('Silent regions trimmed.', 'success'));
+    VELTRON.on('video:play',  () => audioEl.play().catch(() => {}));
+    VELTRON.on('video:pause', () => audioEl.pause());
+  </script>
+</body>
+</html>

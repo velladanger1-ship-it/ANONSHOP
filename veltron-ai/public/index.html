@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VELTRON AI · Voice-Controlled Creator Suite</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background layers -->
+  <div class="bg-orbs"><span></span><span></span><span></span></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo"><span>V</span></div>
+        <div class="name">VELTRON&nbsp;AI</div>
+      </div>
+      <nav>
+        <a href="/index.html"        data-page="home">Home</a>
+        <a href="/editor-video.html" data-page="video">Video</a>
+        <a href="/editor-audio.html" data-page="audio">Audio</a>
+        <a href="/editor-text.html"  data-page="text">Text</a>
+        <a href="/editor-effects.html" data-page="effects">Effects</a>
+        <a href="/publishing.html"   data-page="publishing">Publishing</a>
+        <a href="/analytics.html"    data-page="analytics">Analytics</a>
+      </nav>
+      <div class="user-actions">
+        <span id="walletBadge" class="badge purple">Wallet: not connected</span>
+        <button class="btn" id="connectBtn">Connect Wallet</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero glass">
+        <span class="pill"><span class="dot"></span> Live · voice engine online</span>
+        <h1>Create at the Speed of Thought</h1>
+        <p>VELTRON AI is your voice-controlled co-pilot for video, audio, text, effects, scheduling, and analytics. Just say <strong>"Hey Veltron"</strong> and start commanding your content.</p>
+        <div class="flex center gap-12">
+          <button class="btn btn-primary" onclick="VELTRON.run('go to video editor')">🎬 Open Video Editor</button>
+          <button class="btn" onclick="VELTRON.toggle()">🎙 Talk to VELTRON</button>
+        </div>
+      </section>
+
+      <section class="grid cols-4 mt-32">
+        <a class="glass card chip" href="/editor-video.html"><span class="ico">🎬</span> Video Editor</a>
+        <a class="glass card chip" href="/editor-audio.html"><span class="ico">🎵</span> Audio Studio</a>
+        <a class="glass card chip" href="/editor-text.html"><span class="ico">🅰</span> Text & Titles</a>
+        <a class="glass card chip" href="/editor-effects.html"><span class="ico">✨</span> Effects Lab</a>
+        <a class="glass card chip" href="/publishing.html"><span class="ico">📡</span> Publishing</a>
+        <a class="glass card chip" href="/analytics.html"><span class="ico">📊</span> Analytics</a>
+        <button class="glass card chip" onclick="VELTRON.run('write a caption')"><span class="ico">🪄</span> AI Caption</button>
+        <button class="glass card chip" onclick="VELTRON.run('add hashtags')"><span class="ico">#</span> Trending Tags</button>
+      </section>
+
+      <section class="grid cols-3 mt-32">
+        <div class="glass card">
+          <h3 class="section-title">🎙 Voice First</h3>
+          <p class="muted">Over 200 voice commands across editing, publishing, and analytics. Wake-word activation with "Hey Veltron".</p>
+          <div class="mt-12"><span class="badge">Hey Veltron</span> <span class="badge purple">Push-to-talk: spacebar</span></div>
+        </div>
+        <div class="glass card">
+          <h3 class="section-title">🪄 AI Everywhere</h3>
+          <p class="muted">Auto captions, hashtag generation, smart cuts, audio cleanup, and trend-aware scheduling.</p>
+        </div>
+        <div class="glass card">
+          <h3 class="section-title">⛓ Crypto-Native</h3>
+          <p class="muted">Pay with USDC or BTC via NowPayments. No card, no friction. Annual plans get 2 months free.</p>
+        </div>
+      </section>
+
+      <section class="mt-32" id="plans">
+        <h2 class="section-title">Choose Your Plan</h2>
+        <div class="flex between mb-16">
+          <p class="muted">Annual plans include 2 months free.</p>
+          <div>
+            <label class="muted" style="margin-right:8px;">Billing:</label>
+            <select class="field" id="billingCycle" style="width:auto;display:inline-block">
+              <option value="monthly">Monthly</option>
+              <option value="annual">Annual (2 months free)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid cols-4" id="plansGrid"><!-- filled by JS --></div>
+      </section>
+
+      <section class="mt-32 grid cols-2">
+        <div class="glass card">
+          <h3 class="section-title">🧠 Try a Voice Command</h3>
+          <p class="muted mb-16">Click any chip below — VELTRON will respond out loud and perform the action.</p>
+          <div class="grid cols-2">
+            <button class="chip" onclick="VELTRON.run('go to video editor')">Open video editor</button>
+            <button class="chip" onclick="VELTRON.run('add blur')">Add blur</button>
+            <button class="chip" onclick="VELTRON.run('cut three seconds')">Cut 3 seconds</button>
+            <button class="chip" onclick="VELTRON.run('post now')">Post now</button>
+            <button class="chip" onclick="VELTRON.run('show performance')">Show performance</button>
+            <button class="chip" onclick="VELTRON.run('best time to post')">Best time to post</button>
+            <button class="chip" onclick="VELTRON.run('write a caption')">Write a caption</button>
+            <button class="chip" onclick="VELTRON.run('help')">What can you do?</button>
+          </div>
+        </div>
+        <div class="glass card">
+          <h3 class="section-title">📡 Live Command Feed</h3>
+          <p class="muted mb-16">Voice commands across all your sessions appear in real time.</p>
+          <table class="veltron">
+            <thead><tr><th>Time</th><th>Page</th><th>Intent</th><th>Command</th></tr></thead>
+            <tbody id="liveFeed"><tr><td colspan="4" class="muted">No commands yet. Say something.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Crypto checkout modal -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal glass">
+      <h2>Crypto Checkout</h2>
+      <p class="muted" id="payDesc">Choose USDC or BTC. Pay any time during the 30-minute window.</p>
+      <div class="grid cols-2 mt-16">
+        <button class="btn" data-currency="usdc">Pay with USDC</button>
+        <button class="btn" data-currency="btc">Pay with BTC</button>
+      </div>
+      <div id="payInvoice" class="mt-16 hidden">
+        <div class="glass card">
+          <div class="row flex between"><span class="muted">Amount</span><strong id="payAmount">—</strong></div>
+          <div class="row flex between"><span class="muted">Currency</span><strong id="payCurrency">—</strong></div>
+          <div class="row flex between"><span class="muted">Pay to address</span><code id="payAddress" style="font-size:0.8rem">—</code></div>
+          <a id="payLink" class="btn btn-primary mt-16" target="_blank" rel="noopener">Open Invoice ↗</a>
+        </div>
+      </div>
+      <div class="flex between mt-16">
+        <button class="btn btn-ghost" onclick="document.getElementById('payModal').classList.remove('visible')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="voice-commands.js"></script>
+  <script>
+    // -------- Particles --------
+    (function initParticles() {
+      const root = document.getElementById('particles');
+      for (let i = 0; i < 36; i++) {
+        const s = document.createElement('i');
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.animationDuration = (8 + Math.random() * 12) + 's';
+        s.style.animationDelay = (-Math.random() * 12) + 's';
+        s.style.background = Math.random() > 0.5 ? 'var(--neon-cyan)' : 'var(--neon-purple)';
+        s.style.boxShadow = '0 0 8px ' + s.style.background;
+        root.appendChild(s);
+      }
+    })();
+
+    // -------- Boot voice engine --------
+    VELTRON.init({ page: 'home' });
+
+    // -------- Wallet UI --------
+    const walletBadge = document.getElementById('walletBadge');
+    const connectBtn  = document.getElementById('connectBtn');
+    function refreshWallet() {
+      const addr = (function () { try { return JSON.parse(localStorage.getItem('veltron.wallet')); } catch { return null; } })();
+      if (addr) {
+        walletBadge.textContent = 'Wallet: ' + addr.slice(0, 6) + '...' + addr.slice(-4);
+        walletBadge.classList.remove('purple'); walletBadge.classList.add('green');
+        connectBtn.textContent = 'Disconnect';
+      } else {
+        walletBadge.textContent = 'Wallet: not connected';
+        walletBadge.classList.add('purple'); walletBadge.classList.remove('green');
+        connectBtn.textContent = 'Connect Wallet';
+      }
+    }
+    connectBtn.addEventListener('click', async () => {
+      const addr = (function () { try { return JSON.parse(localStorage.getItem('veltron.wallet')); } catch { return null; } })();
+      if (addr) { localStorage.removeItem('veltron.wallet'); refreshWallet(); VELTRON.toast('Wallet disconnected.', 'info'); return; }
+      await VELTRON.connectWallet();
+      refreshWallet();
+    });
+    refreshWallet();
+
+    // -------- Plans --------
+    const plansGrid = document.getElementById('plansGrid');
+    const billingSel = document.getElementById('billingCycle');
+    let cachedPlans = null;
+    let selectedPlan = null;
+
+    async function loadPlans() {
+      const r = await fetch('/api/plans'); const data = await r.json();
+      cachedPlans = data.plans; renderPlans();
+    }
+    function renderPlans() {
+      const annual = billingSel.value === 'annual';
+      plansGrid.innerHTML = '';
+      Object.entries(cachedPlans).forEach(([key, p]) => {
+        const price = annual ? p.annual : p.monthly;
+        const cycle = annual ? 'yr' : 'mo';
+        const card = document.createElement('div');
+        card.className = 'glass plan' + (key === 'pro' ? ' featured' : '');
+        card.innerHTML = `
+          <div class="flex between">
+            <h3>${p.name}</h3>
+            ${key === 'pro' ? '<span class="badge purple">Most popular</span>' : ''}
+          </div>
+          <div class="price">${price === 0 ? 'Free' : '$' + price}<span> / ${cycle}</span></div>
+          <ul>${p.features.map((f) => `<li>${f}</li>`).join('')}</ul>
+          <button class="btn ${key === 'pro' ? 'btn-primary' : ''}" data-plan="${key}">${price === 0 ? 'Current plan' : 'Upgrade'}</button>
+        `;
+        plansGrid.appendChild(card);
+      });
+      plansGrid.querySelectorAll('button[data-plan]').forEach((btn) => {
+        btn.addEventListener('click', () => openCheckout(btn.dataset.plan));
+      });
+    }
+    billingSel.addEventListener('change', renderPlans);
+    loadPlans();
+
+    // -------- Checkout --------
+    const payModal = document.getElementById('payModal');
+    function openCheckout(planKey) {
+      if (planKey === 'free') { VELTRON.toast('You are already on the free plan.', 'info'); return; }
+      selectedPlan = planKey;
+      const annual = billingSel.value === 'annual';
+      document.getElementById('payDesc').textContent = `Upgrading to ${cachedPlans[planKey].name} (${annual ? 'annual' : 'monthly'}) — $${annual ? cachedPlans[planKey].annual : cachedPlans[planKey].monthly}.`;
+      document.getElementById('payInvoice').classList.add('hidden');
+      payModal.classList.add('visible');
+    }
+    payModal.querySelectorAll('button[data-currency]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const currency = btn.dataset.currency;
+        const annual = billingSel.value === 'annual';
+        const data = await VELTRON.createPayment({ planKey: selectedPlan, annual, currency });
+        if (!data) return;
+        const inv = data.payment;
+        document.getElementById('payAmount').textContent = (inv.pay_amount || data.amountUsd) + ' ' + currency.toUpperCase();
+        document.getElementById('payCurrency').textContent = currency.toUpperCase();
+        document.getElementById('payAddress').textContent = inv.pay_address || '(see invoice)';
+        const link = document.getElementById('payLink');
+        link.href = inv.invoice_url || inv.pay_url || '#';
+        document.getElementById('payInvoice').classList.remove('hidden');
+        VELTRON.speak('Invoice ready. Send the crypto to the displayed address to activate your plan.');
+      });
+    });
+
+    // -------- Live feed via socket + REST --------
+    async function loadRecent() {
+      try {
+        const r = await fetch('/api/commands/recent'); const { logs } = await r.json();
+        const tbody = document.getElementById('liveFeed');
+        if (!logs || logs.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="muted">No commands yet. Say something.</td></tr>'; return; }
+        tbody.innerHTML = logs.map((l) => `
+          <tr>
+            <td>${new Date(l.createdAt).toLocaleTimeString()}</td>
+            <td>${l.page || '-'}</td>
+            <td><span class="badge">${l.intent || '-'}</span></td>
+            <td class="muted">${l.command || ''}</td>
+          </tr>`).join('');
+      } catch {}
+    }
+    loadRecent();
+
+    if (typeof io !== 'undefined') {
+      const sock = io();
+      sock.on('command:logged', (entry) => {
+        const tbody = document.getElementById('liveFeed');
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${new Date(entry.createdAt || Date.now()).toLocaleTimeString()}</td>
+          <td>${entry.page || '-'}</td>
+          <td><span class="badge">${entry.intent || '-'}</span></td>
+          <td class="muted">${entry.command || ''}</td>`;
+        tbody.prepend(row);
+      });
+    }
+  </script>
+</body>
+</html>

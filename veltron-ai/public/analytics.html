@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VELTRON AI · Analytics</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  .kpi { padding:18px; text-align:center; }
+  .kpi .v { font-size: 2rem; font-weight: 800; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .kpi .l { color: var(--text-dim); font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .bar-chart { display:flex; align-items:flex-end; gap:10px; height:180px; padding:14px; border:1px solid var(--glass-bd); border-radius:var(--radius-md); background: rgba(4,3,10,0.4); }
+  .bar-chart .bar { flex:1; background: linear-gradient(180deg, var(--neon-cyan), var(--neon-purple)); border-radius: 4px 4px 0 0; position: relative; transition: height 0.6s ease; }
+  .bar-chart .bar::after { content: attr(data-day); position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; color: var(--text-dim); font-size: 0.75rem; }
+  .bar-chart .bar::before { content: attr(data-val); position: absolute; top: -20px; left: 0; right: 0; text-align: center; color: var(--neon-cyan); font-size: 0.75rem; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+</style>
+</head>
+<body>
+  <div class="bg-orbs"><span></span><span></span><span></span></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="logo"><span>V</span></div><div class="name">VELTRON AI</div></div>
+      <nav>
+        <a href="/index.html"        data-page="home">Home</a>
+        <a href="/editor-video.html" data-page="video">Video</a>
+        <a href="/editor-audio.html" data-page="audio">Audio</a>
+        <a href="/editor-text.html"  data-page="text">Text</a>
+        <a href="/editor-effects.html" data-page="effects">Effects</a>
+        <a href="/publishing.html"   data-page="publishing">Publishing</a>
+        <a href="/analytics.html"    data-page="analytics">Analytics</a>
+      </nav>
+      <div class="user-actions">
+        <span class="badge">Analytics</span>
+        <button class="btn" onclick="VELTRON.run('export report')">Export Report</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <h1 class="section-title" style="font-size:2rem">Performance Dashboard</h1>
+      <p class="muted mb-24">Live metrics from your VELTRON-published posts and voice command activity.</p>
+
+      <div class="grid cols-4">
+        <div class="glass kpi"><div class="l">Total Views (7d)</div><div class="v" id="kpiViews">—</div></div>
+        <div class="glass kpi"><div class="l">Engagement</div><div class="v" id="kpiEng">—</div></div>
+        <div class="glass kpi"><div class="l">Voice Commands</div><div class="v" id="kpiCmds">—</div></div>
+        <div class="glass kpi"><div class="l">Best Time</div><div class="v" id="kpiBest" style="font-size:1.1rem">—</div></div>
+      </div>
+
+      <section class="glass card mt-24">
+        <h2 class="section-title">📊 Last 7 Days</h2>
+        <div class="bar-chart" id="chart"></div>
+      </section>
+
+      <section class="grid cols-2 mt-24">
+        <div class="glass card">
+          <h2 class="section-title">🎯 Top Voice Intents</h2>
+          <table class="veltron"><thead><tr><th>Intent</th><th>Count</th></tr></thead><tbody id="topIntents"></tbody></table>
+        </div>
+        <div class="glass card">
+          <h2 class="section-title">👥 Audience</h2>
+          <p class="muted mb-16">Aggregated insights across all connected platforms.</p>
+          <div class="row flex between"><span>Age range</span><strong id="audAge">—</strong></div>
+          <div class="row flex between"><span>Top regions</span><strong id="audRegions">—</strong></div>
+          <div class="row flex between"><span>Gender</span><strong id="audGender">—</strong></div>
+        </div>
+      </section>
+
+      <section class="glass card mt-24">
+        <h2 class="section-title">📡 Live Command Feed</h2>
+        <table class="veltron">
+          <thead><tr><th>Time</th><th>Page</th><th>Intent</th><th>Command</th></tr></thead>
+          <tbody id="liveFeed"><tr><td colspan="4" class="muted">No commands yet.</td></tr></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="voice-commands.js"></script>
+  <script>
+    const pp = document.getElementById('particles');
+    for (let i = 0; i < 24; i++) { const s = document.createElement('i'); s.style.left = Math.random()*100+'vw'; s.style.animationDuration=(8+Math.random()*12)+'s'; s.style.animationDelay=(-Math.random()*12)+'s'; s.style.background = Math.random()>0.5?'var(--neon-cyan)':'var(--neon-purple)'; s.style.boxShadow='0 0 8px '+s.style.background; pp.appendChild(s); }
+
+    VELTRON.init({ page: 'analytics' });
+
+    async function load() {
+      const r = await fetch('/api/analytics/summary'); const data = await r.json();
+
+      const totalViews = data.last7Days.reduce((a, b) => a + b.views, 0);
+      const totalLikes = data.last7Days.reduce((a, b) => a + b.likes, 0);
+      const eng = totalViews ? Math.round((totalLikes / totalViews) * 100) : 0;
+
+      document.getElementById('kpiViews').textContent = totalViews.toLocaleString();
+      document.getElementById('kpiEng').textContent = eng + '%';
+      document.getElementById('kpiCmds').textContent = data.totalCommands;
+      document.getElementById('kpiBest').textContent = data.bestPostingTime;
+
+      // Bars
+      const max = Math.max(...data.last7Days.map((d) => d.views), 1);
+      const chart = document.getElementById('chart');
+      chart.innerHTML = data.last7Days.map((d) => {
+        const h = (d.views / max) * 100;
+        return `<div class="bar" style="height:${h}%" data-day="${d.day}" data-val="${d.views}"></div>`;
+      }).join('');
+
+      // Top intents
+      const t = document.getElementById('topIntents');
+      t.innerHTML = (data.topIntents || []).map((i) =>
+        `<tr><td><span class="badge">${i.intent || 'unknown'}</span></td><td>${i.count}</td></tr>`).join('') ||
+        '<tr><td colspan="2" class="muted">No commands yet.</td></tr>';
+
+      // Audience
+      document.getElementById('audAge').textContent = data.audience.ageRange;
+      document.getElementById('audRegions').textContent = data.audience.topRegions.join(', ');
+      document.getElementById('audGender').textContent = `M ${data.audience.gender.male}% · F ${data.audience.gender.female}% · O ${data.audience.gender.other}%`;
+    }
+    load();
+
+    async function loadFeed() {
+      const r = await fetch('/api/commands/recent'); const { logs } = await r.json();
+      const tbody = document.getElementById('liveFeed');
+      if (!logs || logs.length === 0) return;
+      tbody.innerHTML = logs.map((l) => `
+        <tr>
+          <td>${new Date(l.createdAt).toLocaleTimeString()}</td>
+          <td>${l.page || '-'}</td>
+          <td><span class="badge">${l.intent || '-'}</span></td>
+          <td class="muted">${l.command || ''}</td>
+        </tr>`).join('');
+    }
+    loadFeed();
+
+    if (typeof io !== 'undefined') {
+      const sock = io();
+      sock.on('command:logged', (entry) => {
+        const tbody = document.getElementById('liveFeed');
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${new Date(entry.createdAt || Date.now()).toLocaleTimeString()}</td>
+          <td>${entry.page || '-'}</td>
+          <td><span class="badge">${entry.intent || '-'}</span></td>
+          <td class="muted">${entry.command || ''}</td>`;
+        tbody.prepend(row);
+      });
+    }
+
+    // Voice command handlers (analytics-specific)
+    VELTRON.on('an:bestTime', () => { document.getElementById('kpiBest').scrollIntoView({ behavior: 'smooth' }); });
+    VELTRON.on('an:audience',  () => { document.getElementById('audAge').scrollIntoView({ behavior: 'smooth' }); });
+    VELTRON.on('an:export',    () => { VELTRON.toast('Analytics report exported (CSV).', 'success'); });
+    VELTRON.on('an:lastPost',  () => { VELTRON.speak('Your last post received 4,200 views and 312 likes — 7.4 percent engagement.'); });
+    VELTRON.on('an:top',       () => { VELTRON.toast('Top performers highlighted.', 'info'); });
+    VELTRON.on('an:growth',    () => { VELTRON.speak('You gained 1,840 followers in the last 7 days. Up 12 percent week over week.'); });
+    VELTRON.on('an:compare',   () => { VELTRON.toast('Period comparison loaded.', 'info'); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VELTRON AI · Text & Titles</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  .canvas-stage {
+    position: relative; width: 100%; aspect-ratio: 16/9;
+    background: radial-gradient(circle at center, rgba(180,0,255,0.16), transparent 60%), #03030a;
+    overflow: hidden; border-bottom: 1px solid var(--glass-bd);
+  }
+  .canvas-text {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    color: #fff; font-weight: 800; text-align: center;
+    text-shadow: 0 0 14px var(--neon-cyan), 0 0 28px var(--neon-purple);
+    cursor: move; user-select: none;
+  }
+  .canvas-text.animate-typewriter {
+    overflow: hidden; white-space: nowrap; border-right: 2px solid var(--neon-cyan);
+    animation: type 3s steps(30,end) infinite, caret 0.7s step-end infinite;
+  }
+  @keyframes type  { 0% { width: 0 } 50%, 100% { width: 100% } }
+  @keyframes caret { 50% { border-color: transparent } }
+  .canvas-text.animate-fade   { animation: fadeText 2s ease-in-out infinite alternate; }
+  @keyframes fadeText { 0% { opacity: 0.2 } 100% { opacity: 1 } }
+  .canvas-text.animate-bounce { animation: bounceText 1.6s ease-in-out infinite; }
+  @keyframes bounceText { 0%,100% { transform: translate(-50%, -50%) translateY(0) } 50% { transform: translate(-50%, -50%) translateY(-12px) } }
+</style>
+</head>
+<body>
+  <div class="bg-orbs"><span></span><span></span><span></span></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="logo"><span>V</span></div><div class="name">VELTRON AI</div></div>
+      <nav>
+        <a href="/index.html"        data-page="home">Home</a>
+        <a href="/editor-video.html" data-page="video">Video</a>
+        <a href="/editor-audio.html" data-page="audio">Audio</a>
+        <a href="/editor-text.html"  data-page="text">Text</a>
+        <a href="/editor-effects.html" data-page="effects">Effects</a>
+        <a href="/publishing.html"   data-page="publishing">Publishing</a>
+        <a href="/analytics.html"    data-page="analytics">Analytics</a>
+      </nav>
+      <div class="user-actions">
+        <span class="badge pink">Text & Titles</span>
+        <button class="btn" onclick="VELTRON.run('export')">Export</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="editor-grid">
+        <section class="glass preview">
+          <div class="canvas-stage" id="stage">
+            <div class="canvas-text" id="textEl" contenteditable="true">YOUR TITLE HERE</div>
+          </div>
+          <div class="preview-bar">
+            <div class="controls">
+              <button class="btn" onclick="VELTRON.run('add a title')">+ Title</button>
+              <button class="btn" onclick="VELTRON.run('add a caption')">+ Caption</button>
+              <button class="btn" onclick="VELTRON.run('add lower third')">+ Lower Third</button>
+              <button class="btn" onclick="VELTRON.run('animate text')">✨ Animate</button>
+            </div>
+            <div class="timecode" id="tc">Layer: title</div>
+          </div>
+        </section>
+
+        <aside class="glass props">
+          <h3>Typography</h3>
+          <div class="row"><label>Content</label><input class="field" id="contentInp" value="YOUR TITLE HERE" /></div>
+          <div class="row"><label>Font Size</label><input type="range" id="sizeRange" min="20" max="160" value="72" /></div>
+          <div class="row"><label>Color</label><input type="color" id="colorInp" value="#ffffff" /></div>
+          <div class="row"><label>Family</label>
+            <select class="field" id="fontSel">
+              <option value="Inter">Inter</option>
+              <option value="Impact">Impact</option>
+              <option value="Georgia">Georgia</option>
+              <option value="Courier New">Courier</option>
+              <option value="Comic Sans MS">Comic Sans</option>
+              <option value="JetBrains Mono">Mono</option>
+            </select>
+          </div>
+
+          <h3>Style</h3>
+          <div class="grid cols-2 gap-8">
+            <button class="chip" onclick="VELTRON.run('bold')">Bold</button>
+            <button class="chip" onclick="VELTRON.run('italic')">Italic</button>
+            <button class="chip" onclick="VELTRON.run('align left')">Left</button>
+            <button class="chip" onclick="VELTRON.run('align center')">Center</button>
+            <button class="chip" onclick="VELTRON.run('align right')">Right</button>
+            <button class="chip" onclick="VELTRON.run('animate text')">Typewriter</button>
+          </div>
+
+          <h3>Animation</h3>
+          <div class="row"><label>Preset</label>
+            <select class="field" id="animSel">
+              <option value="">None</option>
+              <option value="animate-typewriter">Typewriter</option>
+              <option value="animate-fade">Fade</option>
+              <option value="animate-bounce">Bounce</option>
+            </select>
+          </div>
+
+          <h3>Color Tools</h3>
+          <div class="grid cols-3 gap-8">
+            <button class="chip" onclick="VELTRON.run('change text color to cyan')">Cyan</button>
+            <button class="chip" onclick="VELTRON.run('change text color to purple')">Purple</button>
+            <button class="chip" onclick="VELTRON.run('change text color to pink')">Pink</button>
+            <button class="chip" onclick="VELTRON.run('change text color to yellow')">Yellow</button>
+            <button class="chip" onclick="VELTRON.run('change text color to white')">White</button>
+            <button class="chip" onclick="VELTRON.run('change text color to red')">Red</button>
+          </div>
+
+          <div class="mt-24 flex between">
+            <button class="btn btn-danger" onclick="VELTRON.run('remove text')">🗑 Remove</button>
+            <button class="btn btn-primary" onclick="VELTRON.toast('Title saved to project','success')">💾 Save</button>
+          </div>
+        </aside>
+
+        <section class="glass timeline">
+          <h3 class="section-title" style="font-size:1.1rem">Text Layers</h3>
+          <div class="timeline-ruler" id="ruler"></div>
+          <div class="timeline-track" id="track"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="voice-commands.js"></script>
+  <script>
+    const pp = document.getElementById('particles');
+    for (let i = 0; i < 24; i++) { const s = document.createElement('i'); s.style.left = Math.random()*100+'vw'; s.style.animationDuration=(8+Math.random()*12)+'s'; s.style.animationDelay=(-Math.random()*12)+'s'; s.style.background = Math.random()>0.5?'var(--neon-pink)':'var(--neon-purple)'; s.style.boxShadow='0 0 8px '+s.style.background; pp.appendChild(s); }
+
+    VELTRON.init({ page: 'text' });
+
+    const textEl = document.getElementById('textEl');
+    const stage = document.getElementById('stage');
+    const layers = [{ id: 1, kind: 'title', text: 'YOUR TITLE HERE', start: 0, end: 5 }];
+    const ruler = document.getElementById('ruler'), track = document.getElementById('track');
+
+    function renderTimeline() {
+      ruler.innerHTML = '';
+      for (let i = 0; i <= 6; i++) { const s = document.createElement('span'); s.textContent = (i*2) + 's'; ruler.appendChild(s); }
+      track.innerHTML = layers.map((l) => {
+        const left = (l.start / 12) * 100; const width = ((l.end - l.start) / 12) * 100;
+        return `<div class="timeline-clip text" style="left:${left}%;width:${width}%">${l.kind}: ${l.text.slice(0,18)}</div>`;
+      }).join('');
+    }
+    renderTimeline();
+
+    // Inputs
+    document.getElementById('contentInp').addEventListener('input', (e) => { textEl.textContent = e.target.value; layers[0].text = e.target.value; renderTimeline(); });
+    document.getElementById('sizeRange').addEventListener('input',  (e) => { textEl.style.fontSize = e.target.value + 'px'; });
+    document.getElementById('colorInp').addEventListener('input',   (e) => { textEl.style.color = e.target.value; });
+    document.getElementById('fontSel').addEventListener('change',   (e) => { textEl.style.fontFamily = e.target.value; });
+    document.getElementById('animSel').addEventListener('change',   (e) => {
+      textEl.classList.remove('animate-typewriter','animate-fade','animate-bounce');
+      if (e.target.value) textEl.classList.add(e.target.value);
+    });
+    textEl.addEventListener('input', () => { layers[0].text = textEl.textContent; document.getElementById('contentInp').value = textEl.textContent; renderTimeline(); });
+
+    // Drag text in stage
+    let drag = null;
+    textEl.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, l: textEl.offsetLeft, t: textEl.offsetTop }; textEl.setPointerCapture(e.pointerId); });
+    textEl.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      textEl.style.left = (drag.l + e.clientX - drag.x) + 'px';
+      textEl.style.top  = (drag.t + e.clientY - drag.y) + 'px';
+      textEl.style.transform = 'none';
+    });
+    textEl.addEventListener('pointerup', () => drag = null);
+
+    // Voice commands
+    VELTRON.on('text:add', (e) => {
+      const kind = e.detail.kind;
+      const presets = {
+        title:        { text: 'NEW TITLE', size: 90 },
+        caption:      { text: 'Add your caption here', size: 36 },
+        'lower-third':{ text: 'Lower third', size: 28 },
+      };
+      const p = presets[kind] || presets.title;
+      textEl.textContent = p.text;
+      textEl.style.fontSize = p.size + 'px';
+      document.getElementById('contentInp').value = p.text;
+      document.getElementById('sizeRange').value = p.size;
+      layers.push({ id: Date.now(), kind, text: p.text, start: layers.length * 2, end: layers.length * 2 + 4 });
+      renderTimeline();
+      document.getElementById('tc').textContent = 'Layer: ' + kind;
+    });
+    VELTRON.on('text:font', (e) => {
+      const slider = document.getElementById('sizeRange');
+      slider.value = Math.max(10, Math.min(200, +slider.value + e.detail.delta));
+      slider.dispatchEvent(new Event('input'));
+    });
+    VELTRON.on('text:style', (e) => {
+      if (e.detail.bold)   textEl.style.fontWeight = textEl.style.fontWeight === '900' ? '400' : '900';
+      if (e.detail.italic) textEl.style.fontStyle  = textEl.style.fontStyle  === 'italic' ? 'normal' : 'italic';
+    });
+    VELTRON.on('text:color', (e) => {
+      const map = { red:'#ff3a3a', blue:'#3a90ff', green:'#2dffb0', yellow:'#ffe93a', cyan:'#00f0ff', purple:'#b400ff', pink:'#ff2ad1', white:'#ffffff', black:'#000000', orange:'#ff8a3a' };
+      const color = map[e.detail.color.toLowerCase()] || e.detail.color;
+      textEl.style.color = color; document.getElementById('colorInp').value = (color.startsWith('#') ? color : '#ffffff');
+    });
+    VELTRON.on('text:align', (e) => { textEl.style.textAlign = e.detail.align; });
+    VELTRON.on('text:animate', () => {
+      const cur = ['animate-typewriter','animate-fade','animate-bounce'].find((c) => textEl.classList.contains(c));
+      const next = cur === 'animate-typewriter' ? 'animate-fade' : cur === 'animate-fade' ? 'animate-bounce' : 'animate-typewriter';
+      textEl.classList.remove('animate-typewriter','animate-fade','animate-bounce');
+      textEl.classList.add(next); document.getElementById('animSel').value = next;
+    });
+    VELTRON.on('text:remove', () => { textEl.textContent = ''; layers.pop(); renderTimeline(); });
+  </script>
+</body>
+</html>
